@@ -110,7 +110,9 @@ describe('Onboarding', () => {
     expect(within(row('Codex')).getByText('Needs sign-in')).toBeInTheDocument()
     expect(within(row('Gemini CLI')).getByText('Not installed')).toBeInTheDocument()
     expect(within(row('pi')).getByText('Needs Node.js')).toBeInTheDocument()
-    expect(within(row('pi')).getByText('Install Node.js, then restart Velageist')).toBeInTheDocument()
+    expect(
+      within(row('pi')).getByText('Install Node.js, then restart Velageist')
+    ).toBeInTheDocument()
 
     fireEvent.click(within(row('Cursor')).getByRole('button', { name: 'How to install' }))
     expect(
