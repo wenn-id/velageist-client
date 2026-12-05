@@ -1,8 +1,8 @@
 {
-  "name": "termul-manager",
-  "productName": "Troupe",
+  "name": "velageist",
+  "productName": "Velageist",
   "version": "0.6.0",
-  "description": "Project-aware terminal that treats workspaces as first-class citizens",
+  "description": "Velageist — Context-aware multi-agent coding workspace bridged with Atlassian Forge & MCP",
   "author": "gnoviawan",
   "contributors": [
     "mannnrachman (Tauri port)"

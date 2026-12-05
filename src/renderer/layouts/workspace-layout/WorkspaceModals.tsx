@@ -14,6 +14,7 @@ import {
 } from '@/layouts/workspace-layout/WorkspaceCloseDialogs'
 import { WorktreeCreateModalHost } from '@/layouts/workspace-layout/WorktreeCreateModalHost'
 import { useAppSettingsStore } from '@/stores/app-settings-store'
+import { useJiraBridgeOpen, useJiraBridgeStore } from '@/stores/jira-bridge-store'
 import { useReportBugOpen, useReportBugStore } from '@/stores/report-bug-store'
 import { useSettingsModalView } from '@/stores/settings-modal-store'
 import { useThemePickerOpen } from '@/stores/theme-picker-store'
@@ -39,6 +40,9 @@ const AppPreferencesModal = lazy(() =>
 )
 const ReportBugDialog = lazy(() =>
   import('@/components/bug-report/ReportBugDialog').then((m) => ({ default: m.ReportBugDialog }))
+)
+const JiraBridgeModal = lazy(() =>
+  import('@/components/jira/JiraBridgeModal').then((m) => ({ default: m.JiraBridgeModal }))
 )
 
 interface WorkspaceModalsProps extends WorkspaceCloseDialogsProps {
@@ -102,6 +106,7 @@ export function WorkspaceModals({
   const isThemePickerOpen = useThemePickerOpen()
   const terminalProfiles = useAppSettingsStore((state) => state.settings.terminalProfiles)
   const isReportBugOpen = useReportBugOpen()
+  const isJiraBridgeOpen = useJiraBridgeOpen()
   const { sshProfiles, handleSSHConnect } = ssh
   const {
     handleOpenSnapshotModal,
@@ -131,6 +136,12 @@ export function WorkspaceModals({
       <ProjectBusyDialog />
 
       <WorktreeCreateModalHost />
+
+      {isJiraBridgeOpen && (
+        <Suspense fallback={null}>
+          <JiraBridgeModal />
+        </Suspense>
+      )}
 
       {isThemePickerOpen && (
         <Suspense fallback={null}>
@@ -163,6 +174,7 @@ export function WorkspaceModals({
             onOpenShortcutMenu={handleOpenShortcutMenu}
             onOpenThemePicker={handleOpenThemePicker}
             onReportBug={() => useReportBugStore.getState().openReport()}
+            onOpenJiraBridge={() => useJiraBridgeStore.getState().open()}
             onSSHConnect={handleSSHConnect}
             sshProfiles={sshProfiles.map((p) => ({
               id: p.id,

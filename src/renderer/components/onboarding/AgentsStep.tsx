@@ -65,7 +65,7 @@ export function AgentsStep({
       step="agents"
       wide
       title="Check your agents"
-      body="Troupe runs the coding agents you already use. Pick the one new chats start with. You can add more later."
+      body="Velageist runs the coding agents you already use. Pick the one new chats start with. You can add more later."
       footer={
         <>
           <Button variant="ghost" size="sm" className={TOUCH_TARGET_CLASS} onClick={onBack}>

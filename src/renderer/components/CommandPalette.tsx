@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CommandPaletteChats } from '@/components/CommandPaletteChats'
 import { CommandPaletteQuickChats } from '@/components/CommandPaletteQuickChats'
 import {
+  ArrowRightLeft,
   Bot,
   Bug,
   Canvas,
@@ -69,6 +70,8 @@ interface CommandPaletteProps {
   onOpenThemePicker?: () => void
   /** Opens the Report a Bug dialog (spec-bug-report-dialog). */
   onReportBug?: () => void
+  /** Opens the Velageist Atlassian Jira Bridge modal. */
+  onOpenJiraBridge?: () => void
   onSSHConnect?: (profileId: string) => void
   sshProfiles?: Array<{ id: string; name: string; host: string; username: string }>
   getShortcutLabel?: (id: CommandShortcutId) => string | undefined
@@ -133,6 +136,7 @@ export function CommandPalette({
   onOpenShortcutMenu,
   onOpenThemePicker,
   onReportBug,
+  onOpenJiraBridge,
   onSSHConnect,
   sshProfiles,
   getShortcutLabel,
@@ -301,9 +305,22 @@ export function CommandPalette({
               category: 'navigation' as const,
               icon: <Monitor aria-hidden="true" size={16} />,
               label: 'Computer Use Settings',
-              description: 'Configure Troupe Comu allowed apps, cursor, and system permissions',
+              description: 'Configure Velageist Comu allowed apps, cursor, and system permissions',
               keywords: ['comu', 'computer use', 'desktop', 'permissions', 'accessibility'],
               execute: () => useSettingsModalStore.getState().openApp('comu')
+            }
+          ]
+        : []),
+      ...(onOpenJiraBridge
+        ? [
+            {
+              id: 'open-jira-bridge',
+              category: 'tools' as const,
+              icon: <ArrowRightLeft aria-hidden="true" size={16} />,
+              label: 'Jira: Open Velageist Bridge',
+              description: 'Pull Atlassian Jira context, launch agent worktrees, and sync progress',
+              keywords: ['jira', 'atlassian', 'forge', 'mcp', 'rovo', 'velageist', 'worktree'],
+              execute: onOpenJiraBridge
             }
           ]
         : []),
@@ -409,6 +426,7 @@ export function CommandPalette({
       onOpenShortcutMenu,
       onOpenThemePicker,
       onReportBug,
+      onOpenJiraBridge,
       onSSHConnect,
       sshProfiles,
       getShortcutLabel,

@@ -274,7 +274,7 @@ export function VersionCard({ isAurUpdater }: { isAurUpdater: boolean }): React.
         />
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline gap-1.5">
-            <span className="text-sm font-medium text-foreground">Troupe</span>
+            <span className="text-sm font-medium text-foreground">Velageist</span>
             <span className="font-mono text-xs text-secondary-foreground">{APP_VERSION}</span>
           </p>
           <p className="flex min-w-0 items-center gap-1.5 text-xs leading-4" aria-live="polite">

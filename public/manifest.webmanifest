@@ -1,9 +1,9 @@
 {
   "id": "/",
   "lang": "en",
-  "name": "Troupe",
-  "short_name": "Troupe",
-  "description": "Project-aware terminal that treats workspaces as first-class citizens",
+  "name": "Velageist",
+  "short_name": "Velageist",
+  "description": "Context-aware multi-agent coding workspace bridged with Atlassian Forge & MCP",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,4 +1,4 @@
-import { CalendarClock, Canvas, ChatEdit, SearchList } from '@/components/icons'
+import { ArrowRightLeft, CalendarClock, Canvas, ChatEdit, SearchList } from '@/components/icons'
 import { ProjectSidebar } from '@/components/ProjectSidebar'
 import { RailFooter } from '@/components/shell/RailFooter'
 import { RailHeader } from '@/components/shell/RailHeader'
@@ -8,6 +8,7 @@ import { RailWorktreeSwitcherProvider } from '@/components/shell/rail/worktree-s
 import { logRailEvent } from '@/components/shell/shell-log'
 import { useNewChat } from '@/components/shell/use-new-chat'
 import { useShortcutLabel } from '@/components/shell/use-shortcut-label'
+import { useJiraBridgeStore } from '@/stores/jira-bridge-store'
 import { useProjectActions } from '@/stores/project-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import type { Project } from '@/types/project'
@@ -102,6 +103,12 @@ export function RailBody({
           icon={<CalendarClock />}
           disabled={!activeProjectId}
           onClick={() => useWorkspaceStore.getState().addAutomationsTab(activeProjectId)}
+        />
+        <RailNavRow
+          label="Jira Bridge"
+          name="Open Velageist Jira Bridge"
+          icon={<ArrowRightLeft />}
+          onClick={() => useJiraBridgeStore.getState().open()}
         />
       </RailNav>
 

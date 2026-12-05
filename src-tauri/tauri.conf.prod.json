@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "identifier": "com.termul-manager.app",
+  "identifier": "dev.velageist.app",
   "bundle": {
     "createUpdaterArtifacts": true,
     "windows": {

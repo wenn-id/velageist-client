@@ -1,9 +1,9 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
-	"productName": "Troupe",
-	"mainBinaryName": "troupe",
+	"productName": "Velageist",
+	"mainBinaryName": "velageist",
 	"version": "0.6.0",
-	"identifier": "com.termul-manager.app",
+	"identifier": "dev.velageist.app",
 	"build": {
 		"beforeDevCommand": "npx vite --config vite.config.tauri.ts",
 		"devUrl": "http://localhost:5180/tauri-index.html",
@@ -17,7 +17,7 @@
 			{
 				"label": "main",
 				"url": "tauri-index.html",
-				"title": "Troupe",
+				"title": "Velageist",
 				"width": 1200,
 				"height": 800,
 				"minWidth": 800,
@@ -35,7 +35,7 @@
 			}
 		],
 		"security": {
-			"csp": "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost ws://localhost:* ws://127.0.0.1:* http://127.0.0.1:* https://api.github.com; frame-src http://127.0.0.1:*; worker-src 'self' blob:; img-src 'self' asset: http://asset.localhost data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:;"
+			"csp": "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost ws://localhost:* ws://127.0.0.1:* http://127.0.0.1:* https://api.github.com https://*.atlassian-dev.net https://*.atlassian.net; frame-src http://127.0.0.1:*; worker-src 'self' blob:; img-src 'self' asset: http://asset.localhost data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:;"
 		}
 	},
 	"plugins": {
@@ -43,14 +43,9 @@
 			"requireLiteralLeadingDot": false
 		},
 		"updater": {
-			"active": true,
+			"active": false,
 			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZFNDdGQUQ5NTc4M0Q5OTIKUldTUzJZTlgyZnBIYmdObmg3dFc0QS9PN3F5N2Y5dUNoTy94dWcvTmNxam10Y25tS240dm0ySnYK",
-			"endpoints": [
-				"https://github.com/gnoviawan/troupe/releases/latest/download/latest.json"
-			],
-			"windows": {
-				"installMode": "passive"
-			}
+			"endpoints": []
 		}
 	},
 	"bundle": {

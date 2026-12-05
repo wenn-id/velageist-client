@@ -52,6 +52,7 @@ export type NewChatReason =
   | 'command-palette'
   | 'stopped-chat'
   | 'github-handoff'
+  | 'jira-handoff'
   | 'worktree-failed'
   | 'quick-chats-header'
   | 'command-palette-quick'
