@@ -17,7 +17,7 @@ import type {
 const STORAGE_KEY = 'velageist.jiraBridge.config.v1'
 
 export const DEFAULT_BRIDGE_URL =
-  'https://1a672820-e143-4725-82a6-b66ebc07ad91.hello.atlassian-dev.net/x1/rkpKgSdwfRKyNEG2JeC6kvXoW3c'
+  'https://1a672820-e143-4725-82a6-b66ebc07ad91.hello.atlassian-dev.net/x1/rIwoeE0Lei1Z3_2c_22JCpM8tRM'
 
 function loadPersistedConfig(): JiraBridgeConfig {
   try {
