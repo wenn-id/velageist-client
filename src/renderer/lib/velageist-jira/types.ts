@@ -70,6 +70,14 @@ export interface VelageistAgentSession {
   history?: VelageistSessionHistoryEntry[]
 }
 
+export interface IssueRiskAnalysis {
+  riskScore: number
+  riskLevel: 'low' | 'medium' | 'high'
+  strategy: 'single-worktree' | 'review-checkpoints' | 'decompose-first'
+  strategyLabel: string
+  factors: Array<{ id: string; label: string; weight: number; mitigation: string }>
+}
+
 export interface JiraIssueSummary {
   issueKey: string
   projectKey: string
@@ -89,6 +97,7 @@ export interface JiraIssueSummary {
   suggestedBranchSlug: string
   suggestedBranchName: string
   readiness: JiraReadiness
+  risk?: IssueRiskAnalysis
   activeSession?: VelageistAgentSession | null
 }
 
