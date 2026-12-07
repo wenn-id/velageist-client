@@ -1,5 +1,5 @@
 /**
- * Troupe Comu policy and OS permissions facade.
+ * Velageist Comu policy and OS permissions facade.
  *
  * Exposes identical methods over Tauri IPC (`comu_*` commands) on desktop and
  * HTTP (`/host/comu/*`) on remote clients, with optimistic CAS retry on

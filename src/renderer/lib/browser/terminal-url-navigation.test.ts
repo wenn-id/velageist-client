@@ -58,7 +58,7 @@ describe('openLink and openTerminalUrl', () => {
     expect(rootTabs()).toHaveLength(0)
   })
 
-  it('opens links in a new Troupe browser tab when the setting is troupe', async () => {
+  it('opens links in a new Velageist browser tab when the setting is troupe', async () => {
     setMode('troupe')
 
     await openTerminalUrl('https://example.com')
@@ -79,7 +79,7 @@ describe('openLink and openTerminalUrl', () => {
     expect(useBrowserSessionStore.getState().tabs.size).toBe(0)
   })
 
-  it('uses the default browser in the web client, which has no Troupe browser', async () => {
+  it('uses the default browser in the web client, which has no Velageist browser', async () => {
     tauriRef.current = false
     setMode('troupe')
 

@@ -1,5 +1,5 @@
 /**
- * Troupe Comu chat indicator (Stop button), approval card, and root-level
+ * Velageist Comu chat indicator (Stop button), approval card, and root-level
  * corner fallback host for pending consent tickets when no visible chat panel
  * hosts the session's card (or an overlay modal covers the workspace).
  */

@@ -584,7 +584,7 @@ describe('AgentChatPanel restored-tab rehydration', () => {
     render(<AgentChatPanel sessionId="s1" isVisible />)
     expect(screen.getByRole('status', { name: 'Restoring chat' })).toBeInTheDocument()
     expect(screen.getByText('Loading your conversation…')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Troupe' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Velageist' })).toBeInTheDocument()
     expect(mockOpen).toHaveBeenCalledTimes(1)
     expect(mockOpen).toHaveBeenCalledWith('s1')
   })
@@ -594,7 +594,7 @@ describe('AgentChatPanel restored-tab rehydration', () => {
     restoringRef.current = { s1: true }
     render(<AgentChatPanel sessionId="s1" isVisible />)
     expect(screen.getByRole('status', { name: 'Restoring chat' })).toBeInTheDocument()
-    const mark = screen.getByRole('img', { name: 'Troupe' })
+    const mark = screen.getByRole('img', { name: 'Velageist' })
     expect(mark).toHaveClass('animate-pulse')
     expect(mark).toHaveClass('motion-reduce:animate-none')
     expect(

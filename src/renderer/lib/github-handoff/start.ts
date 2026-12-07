@@ -30,7 +30,7 @@ export function issueBranchSlug(number: number, title: string): string {
 
 /**
  * Ask's opening question, left as an unsent composer draft so the user can
- * send it or write their own. Troupe's own words only: the item itself
+ * send it or write their own. Velageist's own words only: the item itself
  * reaches the agent through the read-only guard and `gh`, never here.
  */
 export function askDraft(kind: 'issue' | 'pr'): string {

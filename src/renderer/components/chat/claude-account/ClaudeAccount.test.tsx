@@ -182,7 +182,7 @@ describe('ClaudeLimitNotice', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Switch and continue' }))
     await waitFor(() =>
       expect(toast.info).toHaveBeenCalledWith('The account of this chat already changed', {
-        description: 'Troupe or another device switched it first.'
+        description: 'Velageist or another device switched it first.'
       })
     )
     expect(toast.success).not.toHaveBeenCalled()

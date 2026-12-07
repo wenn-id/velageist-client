@@ -6,7 +6,7 @@ import type { SettingsSearchEntry } from '@/lib/settings-search'
 import { isTauriContext } from '@/lib/tauri-runtime'
 
 // Rows that exist on one runtime only: the updater is desktop-only (issue
-// #843), the Troupe browser (Open links in) is desktop-only, and the server
+// #843), the Velageist browser (Open links in) is desktop-only, and the server
 // form is web-only (gh-1105).
 const DESKTOP_ONLY_ANCHORS = new Set([
   rowId('link-open-mode'),
@@ -245,7 +245,7 @@ const APP_PREF_SEARCH_INDEX: SettingsSearchEntry[] = [
   {
     categoryId: 'subagents',
     label: 'Sub-agent approvals',
-    description: 'Answer permission prompts in the chat, or let Troupe allow them.',
+    description: 'Answer permission prompts in the chat, or let Velageist allow them.',
     keywords: ['subagent', 'sub-agent', 'approvals', 'allow', 'bypass', 'permissions', 'auto'],
     anchorId: rowId('subagent-profiles')
   },
@@ -323,7 +323,7 @@ const APP_PREF_SEARCH_INDEX: SettingsSearchEntry[] = [
   },
   {
     categoryId: 'comu',
-    label: 'Enable Computer Use (Troupe Comu)',
+    label: 'Enable Computer Use (Velageist Comu)',
     description: 'Let agents inspect and operate native desktop apps on this machine.',
     keywords: [
       'comu',
@@ -374,7 +374,7 @@ const APP_PREF_SEARCH_INDEX: SettingsSearchEntry[] = [
   {
     categoryId: 'about',
     label: 'Check for updates',
-    description: 'Your Troupe version, and a check for a newer one.',
+    description: 'Your Velageist version, and a check for a newer one.',
     keywords: ['version', 'upgrade', 'update', 'about'],
     anchorId: rowId('check-updates')
   },
@@ -395,14 +395,14 @@ const APP_PREF_SEARCH_INDEX: SettingsSearchEntry[] = [
   {
     categoryId: 'about',
     label: 'Connect another device',
-    description: 'Scan a QR code to open this Troupe server on a phone or tablet.',
+    description: 'Scan a QR code to open this Velageist server on a phone or tablet.',
     keywords: ['qr', 'qrcode', 'barcode', 'phone', 'mobile', 'tablet', 'scan', 'connect', 'link'],
     anchorId: rowId('server-qr')
   },
   {
     categoryId: 'about',
     label: 'Server',
-    description: 'Address, port and update channel for this Troupe server.',
+    description: 'Address, port and update channel for this Velageist server.',
     keywords: ['server', 'address', 'port', 'host', 'bind', 'remote', 'restart'],
     anchorId: rowId('server-config')
   },

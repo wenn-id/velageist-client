@@ -230,7 +230,7 @@ describe('ChatMessage', () => {
     const message: ChatMessageType = {
       id: 'turn:subagent-wake-1',
       role: 'user',
-      blocks: [{ type: 'text', text: '[Troupe] Sub-agent update.\n\nPatch builder completed.' }],
+      blocks: [{ type: 'text', text: '[Velageist] Sub-agent update.\n\nPatch builder completed.' }],
       streaming: false,
       timestamp: 0,
       subagentUpdate: {

@@ -97,7 +97,7 @@ function ServerQrPopoverInner(): React.JSX.Element {
           <div>
             <h4 className="font-medium text-sm text-foreground">Connect another device</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Scan the QR code to open this Troupe server on a phone or tablet.
+              Scan the QR code to open this Velageist server on a phone or tablet.
             </p>
           </div>
           <ServerQrPanel

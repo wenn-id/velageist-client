@@ -32,7 +32,7 @@ export function runeSwitchPrompt(terminals: boolean, streams: boolean): string {
         : streams
           ? ' The chats that are working stop.'
           : ''
-  return `Troupe downloads Rune if needed, closes, and opens Rune with the same projects and chats.${running} Continue?`
+  return `Velageist downloads Rune if needed, closes, and opens Rune with the same projects and chats.${running} Continue?`
 }
 
 /**

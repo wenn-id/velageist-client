@@ -57,7 +57,7 @@ const isLinkOpenMode = (value: string): value is LinkOpenMode =>
   LINK_OPEN_MODE_OPTIONS.some((option) => option.value === value)
 
 /**
- * The Preferences page: how Troupe looks, when it notifies you, where links
+ * The Preferences page: how Velageist looks, when it notifies you, where links
  * open, how files save, and what new projects start with.
  */
 export function PreferencesSection(): React.JSX.Element {
@@ -155,7 +155,7 @@ function NotificationsGroup(): React.JSX.Element {
   return (
     <SettingsGroup
       title="Notifications"
-      description="Choose when Troupe alerts you in the background."
+      description="Choose when Velageist alerts you in the background."
     >
       <SettingsCard>
         <SettingsSwitchRow

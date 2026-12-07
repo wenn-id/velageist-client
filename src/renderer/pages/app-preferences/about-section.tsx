@@ -132,7 +132,7 @@ function UpdatesGroup({ isAurUpdater }: { isAurUpdater: boolean }): React.JSX.El
           id={rowId('auto-update')}
           htmlFor="auto-update"
           label="Check for updates automatically"
-          description="Troupe checks for a new version from time to time."
+          description="Velageist checks for a new version from time to time."
           layout="inline"
         >
           <Switch

@@ -36,7 +36,7 @@ export interface ComposerAddHandle {
   blurEditor: () => void
   /** Return focus to the editor (the desktop menu's close). */
   focusEditor: () => void
-  /** Insert a Troupe tool pill at the caret; false when the editor is unavailable. */
+  /** Insert a Velageist tool pill at the caret; false when the editor is unavailable. */
   insertTool: (id: TermulToolId) => boolean
 }
 
@@ -53,7 +53,7 @@ const LOG_SOURCE = 'composer-add-sheet'
 type AddSheetView = 'connectors' | 'tools'
 
 const SHEET_TITLE: Record<AddSheetView, string> = {
-  tools: 'Troupe tools',
+  tools: 'Velageist tools',
   connectors: 'Connectors'
 }
 
@@ -246,7 +246,7 @@ export function ComposerAddSheet({
                     <Wrench size={16} />
                   </SheetIconWell>
                 }
-                title="Troupe tools"
+                title="Velageist tools"
                 subtitle="Browser, canvas, computer use, automations and orchestration"
                 accessory="chevron"
                 subview="tools"

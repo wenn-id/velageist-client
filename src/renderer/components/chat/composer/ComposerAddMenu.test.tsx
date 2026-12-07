@@ -47,17 +47,17 @@ async function openMenu(): Promise<void> {
 describe('ComposerAddMenu', () => {
   afterEach(() => cleanup())
 
-  it('offers attach, mention, slash commands and Troupe tools; connectors live in the foot row', async () => {
+  it('offers attach, mention, slash commands and Velageist tools; connectors live in the foot row', async () => {
     renderMenu()
     await openMenu()
     const items = screen.getAllByRole('menuitem').map((item) => item.textContent)
-    expect(items).toEqual(['Add files or photos', '@Mention@', '/Slash commands/', 'Troupe tools'])
+    expect(items).toEqual(['Add files or photos', '@Mention@', '/Slash commands/', 'Velageist tools'])
   })
 
-  it('lists the Troupe tools, marks a closed canvas, and inserts the picked tool after closing', async () => {
+  it('lists the Velageist tools, marks a closed canvas, and inserts the picked tool after closing', async () => {
     const { handle } = renderMenu()
     await openMenu()
-    const trigger = screen.getByRole('menuitem', { name: 'Troupe tools' })
+    const trigger = screen.getByRole('menuitem', { name: 'Velageist tools' })
     act(() => trigger.focus())
     fireEvent.keyDown(trigger, { key: 'ArrowRight' })
     await screen.findByText('Ask the agent to use')

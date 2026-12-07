@@ -1,7 +1,7 @@
 import type { JiraDispatchPayload, JiraIssueSummary } from './types'
 
 /**
- * Produces a valid Troupe/Velageist worktree branch slug (`a-z0-9` runs joined by `-`).
+ * Produces a valid Velageist/Velageist worktree branch slug (`a-z0-9` runs joined by `-`).
  * Example: `("KAN-12", "Add OAuth refresh!")` -> `"kan-12-add-oauth-refresh"`.
  */
 export function jiraBranchSlug(issueKey: string, summary: string): string {

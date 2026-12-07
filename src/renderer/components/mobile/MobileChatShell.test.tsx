@@ -601,11 +601,11 @@ describe('MobileChatShell', () => {
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Agent Chat')
       })
 
-      it('is "Troupe" with no active tab', () => {
+      it('is "Velageist" with no active tab', () => {
         seedTabs([], null)
         renderShell()
 
-        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Troupe')
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Velageist')
       })
     })
 

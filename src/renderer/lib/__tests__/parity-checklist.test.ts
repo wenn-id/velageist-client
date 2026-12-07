@@ -513,7 +513,7 @@ describe('Parity Checklist Automation', () => {
     })
   })
 
-  // Troupe registry overlay parity. One `/ws` request serves the desktop
+  // Velageist registry overlay parity. One `/ws` request serves the desktop
   // channel carrier and the browser socket; `acp-transport-carriers.test.ts`
   // runs `getAgentOverlay` over both carriers against the same fake host.
   describe('ACP agent overlay parity', () => {
@@ -3886,7 +3886,7 @@ describe('Standalone troupe-server QR parity (CLI, Web tool strip, Settings -> S
   })
 })
 
-describe('Troupe Comu parity (desktop, web, shared-live, standalone server)', () => {
+describe('Velageist Comu parity (desktop, web, shared-live, standalone server)', () => {
   const SRC_TAURI = join(LIB_DIR, '..', '..', '..', 'src-tauri', 'src')
   const PolicyFacade = join(LIB_DIR, 'comu-policy-api.ts')
   const ConsentFacade = PolicyFacade

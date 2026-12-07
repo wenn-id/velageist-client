@@ -155,7 +155,7 @@ export interface ChatPromptParts {
   hasCanvas: boolean
   /** True when the value carries note pills (each note rides in `contextBlocks`). */
   hasNotes: boolean
-  /** True when the value carries Troupe tool pills (display keeps the tokens). */
+  /** True when the value carries Velageist tool pills (display keeps the tokens). */
   hasTools: boolean
   contextBlocks: ContentBlock[]
 }

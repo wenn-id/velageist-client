@@ -3,7 +3,7 @@
  *
  * Reads the bundled offline-first snapshot
  * (`assets/agent-icons/acp/agents.json` — a frozen, trusted baseline) plus
- * the agents of the bundled Troupe overlay (`troupe.json`), and derives a runnable `AgentConfig` from each agent's `distribution` for the
+ * the agents of the bundled Velageist overlay (`troupe.json`), and derives a runnable `AgentConfig` from each agent's `distribution` for the
  * current OS/arch. No runtime network.
  */
 
@@ -141,9 +141,9 @@ const AGENT_POLICIES: Record<string, AgentPolicy> = {
         'claude-agent-acp'
       ],
       needsRuntimeOldNodeReason:
-        'Claude Agent ACP requires Node.js 22 or newer. Install or upgrade Node.js, then restart Troupe.',
+        'Claude Agent ACP requires Node.js 22 or newer. Install or upgrade Node.js, then restart Velageist.',
       needsRuntimeNoNpmReason:
-        'Claude Agent ACP requires npm. Install npm alongside Node.js 22 or newer, then restart Troupe.',
+        'Claude Agent ACP requires npm. Install npm alongside Node.js 22 or newer, then restart Velageist.',
       manualInstallReason:
         'Install Claude Code CLI from Anthropic, then run `claude auth login` in a terminal.'
     },
@@ -219,7 +219,7 @@ function normalizeSnapshot(raw: unknown): RegistryAgent[] {
 }
 
 /**
- * The bundled registry catalog, then the bundled Troupe overlay agents. The
+ * The bundled registry catalog, then the bundled Velageist overlay agents. The
  * first entry of an id wins, so an overlay agent never replaces an upstream one.
  */
 export const REGISTRY_AGENTS: readonly RegistryAgent[] = normalizeSnapshot([

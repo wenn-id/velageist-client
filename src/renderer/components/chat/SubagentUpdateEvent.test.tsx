@@ -33,7 +33,7 @@ function update(items: SubagentUpdateItem[]): SubagentUpdate {
   return { version: 1, items }
 }
 
-function renderEvent(items: SubagentUpdateItem[], promptText = '[Troupe] Sub-agent update.') {
+function renderEvent(items: SubagentUpdateItem[], promptText = '[Velageist] Sub-agent update.') {
   return render(<SubagentUpdateEvent update={update(items)} promptText={promptText} />)
 }
 
@@ -114,7 +114,7 @@ describe('SubagentUpdateEvent', () => {
   })
 
   it('toggles the recorded prompt text', () => {
-    renderEvent([item()], '[Troupe] Sub-agent update.\n\nWorker finished.')
+    renderEvent([item()], '[Velageist] Sub-agent update.\n\nWorker finished.')
 
     fireEvent.click(screen.getByRole('button', { expanded: false }))
     fireEvent.click(screen.getByRole('button', { name: 'Show prompt' }))

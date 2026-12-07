@@ -109,7 +109,7 @@ describe('BrowserPanel', () => {
     useBrowserSessionStore.setState({ tabs: new Map(), recentUrls: [] })
     useProjectStore.setState({
       activeProjectId: 'proj-1',
-      projects: [{ id: 'proj-1', name: 'Troupe', path: '/repo' }] as never
+      projects: [{ id: 'proj-1', name: 'Velageist', path: '/repo' }] as never
     })
   })
 

@@ -1852,7 +1852,7 @@ describe('sub-agent update ingest', () => {
   }
   const wakeBlock = {
     type: 'text',
-    text: '[Troupe] Sub-agent update.\n\nPatch builder completed.',
+    text: '[Velageist] Sub-agent update.\n\nPatch builder completed.',
     _meta: meta
   }
 

@@ -1,5 +1,5 @@
 /**
- * Unit tests for Troupe Comu UI components (ComuAgentIndicator, ComuConsentCard,
+ * Unit tests for Velageist Comu UI components (ComuAgentIndicator, ComuConsentCard,
  * ComuConsentCardHost, ComuAppPolicy) and policy/consent/Stop facades across
  * desktop (`invoke`) and remote web (`fetch` / `acp-transport`).
  */
@@ -432,7 +432,7 @@ describe('comuPolicyApi transport routing and CAS retries', () => {
       comuPolicyFailure({
         success: false,
         code: 'INVALID_PARAMS',
-        error: 'invalid_app_id: Troupe itself cannot be added to Allowed Apps'
+        error: 'invalid_app_id: Velageist itself cannot be added to Allowed Apps'
       }).reason
     ).toBe('invalid_app_id')
 

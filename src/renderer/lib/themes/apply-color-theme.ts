@@ -368,7 +368,7 @@ function suppressTransitionsForThemeSwap(): void {
 /**
  * Phone browsers colour the status bar and browser chrome from
  * `<meta name="theme-color">`. Initial HTML carries per-scheme media tags so
- * first paint matches the OS scheme; once Troupe applies an explicit theme,
+ * first paint matches the OS scheme; once Velageist applies an explicit theme,
  * collapse them to one unconditional tag holding the exact sRGB hex of
  * `--background` (no layout reflow or 2D canvas needed).
  */

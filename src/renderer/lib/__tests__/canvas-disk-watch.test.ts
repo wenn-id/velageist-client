@@ -1,5 +1,5 @@
 /**
- * Troupe's file watcher events reach the canvas whose document changed,
+ * Velageist's file watcher events reach the canvas whose document changed,
  * once per burst, and nothing else.
  */
 

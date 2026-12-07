@@ -188,7 +188,7 @@ describe('ProviderSettings', () => {
     fireEvent.click(screen.getByRole('button', { name: /add account/i }))
     const notice = await screen.findByTestId('second-account-notice')
     expect(notice).toHaveTextContent(
-      "Troupe does not recommend using many Claude accounts. A separate work account is fine. Using several accounts to get past usage limits can break Anthropic's terms and get your accounts suspended. More info"
+      "Velageist does not recommend using many Claude accounts. A separate work account is fine. Using several accounts to get past usage limits can break Anthropic's terms and get your accounts suspended. More info"
     )
     expect(within(notice).getByRole('link', { name: 'More info' })).toHaveAttribute(
       'href',

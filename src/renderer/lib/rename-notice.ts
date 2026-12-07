@@ -9,7 +9,7 @@
 
 import { logFrontendError } from './log-api'
 
-export const RENAME_NOTICE_TITLE = 'Termul is now Troupe'
+export const RENAME_NOTICE_TITLE = 'Termul is now Velageist'
 export const RENAME_NOTICE_DESCRIPTION =
   "It's the same app with a new name. Your projects, chats, settings and sign-ins are unchanged."
 export const RENAME_NOTICE_DISMISS_LABEL = 'Got it'

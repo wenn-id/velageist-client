@@ -6,7 +6,7 @@ import { ChatEmptyState } from './ChatEmptyState'
 import { CHAT_START_PHONE_HERO_CLASS, ChatStartHero } from './chat-start'
 
 describe('ChatStartHero (shared by the launcher and the empty chat)', () => {
-  it('shows the Troupe mark and the project question', () => {
+  it('shows the Velageist mark and the project question', () => {
     render(<ChatStartHero projectLabel="termul-new" headingLevel={2} />)
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
       'What should we do in termul-new?'
@@ -23,14 +23,14 @@ describe('ChatStartHero (shared by the launcher and the empty chat)', () => {
       'font-normal',
       'text-foreground'
     )
-    const mark = screen.getByRole('img', { name: 'Troupe' })
+    const mark = screen.getByRole('img', { name: 'Velageist' })
     expect(mark).toHaveAttribute('width', '56')
     expect(heading.parentElement).toHaveClass('gap-5', 'mb-6')
   })
 
   it('keeps the full-size hero on the phone, centred by its host (Paper 2.6g)', () => {
     const { container } = render(<ChatStartHero projectLabel="termul-new" isMobileShell />)
-    expect(screen.getByRole('img', { name: 'Troupe' })).toHaveAttribute('width', '56')
+    expect(screen.getByRole('img', { name: 'Velageist' })).toHaveAttribute('width', '56')
     expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-hero', 'leading-7')
     expect(container.firstElementChild).not.toHaveClass('mb-6')
   })

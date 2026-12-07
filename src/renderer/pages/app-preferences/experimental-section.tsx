@@ -66,7 +66,7 @@ export function ExperimentalSection({
         <SettingsEmptyState
           icon={<Zap size={20} />}
           title="Nothing to try yet"
-          description="Experiments show up here when this Troupe build offers them."
+          description="Experiments show up here when this Velageist build offers them."
         />
       )}
     </SettingsSection>

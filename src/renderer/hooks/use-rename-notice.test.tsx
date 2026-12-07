@@ -58,7 +58,7 @@ describe('useRenameNotice', () => {
 
     await launch()
 
-    expect(screen.getByText('Termul is now Troupe')).toBeTruthy()
+    expect(screen.getByText('Termul is now Velageist')).toBeTruthy()
     expect(
       screen.getByText(
         "It's the same app with a new name. Your projects, chats, settings and sign-ins are unchanged."
@@ -71,13 +71,13 @@ describe('useRenameNotice', () => {
   it('never shows on a fresh install, even after the app writes its own keys', async () => {
     await launch()
 
-    expect(screen.queryByText('Termul is now Troupe')).toBeNull()
+    expect(screen.queryByText('Termul is now Velageist')).toBeNull()
     expect(localStorage.getItem('termul.renameNotice')).toBe('fresh')
 
     localStorage.setItem('termul.deviceId', 'device-minted-this-session')
     await launch()
 
-    expect(screen.queryByText('Termul is now Troupe')).toBeNull()
+    expect(screen.queryByText('Termul is now Velageist')).toBeNull()
   })
 
   it('never shows when the only stored keys belong to another app on the origin', async () => {
@@ -85,7 +85,7 @@ describe('useRenameNotice', () => {
 
     await launch()
 
-    expect(screen.queryByText('Termul is now Troupe')).toBeNull()
+    expect(screen.queryByText('Termul is now Velageist')).toBeNull()
     expect(localStorage.getItem('termul.renameNotice')).toBe('fresh')
   })
 
@@ -100,7 +100,7 @@ describe('useRenameNotice', () => {
       getItem.mockRestore()
     }
 
-    expect(screen.queryByText('Termul is now Troupe')).toBeNull()
+    expect(screen.queryByText('Termul is now Velageist')).toBeNull()
   })
 
   it('does not show again after Got it', async () => {
@@ -115,7 +115,7 @@ describe('useRenameNotice', () => {
 
     await launch()
 
-    expect(screen.queryByText('Termul is now Troupe')).toBeNull()
+    expect(screen.queryByText('Termul is now Velageist')).toBeNull()
   })
 
   it('shows again on the next launch when the app closed before a dismiss', async () => {
@@ -123,7 +123,7 @@ describe('useRenameNotice', () => {
     await launch()
     await launch()
 
-    expect(screen.getByText('Termul is now Troupe')).toBeTruthy()
+    expect(screen.getByText('Termul is now Velageist')).toBeTruthy()
   })
 
   /**
@@ -144,7 +144,7 @@ describe('useRenameNotice', () => {
     }
 
     function noticeHeight(): string {
-      const node = screen.getByText('Termul is now Troupe').closest('[data-sonner-toast]')
+      const node = screen.getByText('Termul is now Velageist').closest('[data-sonner-toast]')
       if (!(node instanceof HTMLElement)) throw new Error('rename notice toast not found')
       return node.style.getPropertyValue('--initial-height')
     }
@@ -186,7 +186,7 @@ describe('useRenameNotice', () => {
       await resizeTo(1280)
 
       expect(noticeHeight()).toBe(`${WIDE_HEIGHT}px`)
-      expect(screen.getAllByText('Termul is now Troupe')).toHaveLength(1)
+      expect(screen.getAllByText('Termul is now Velageist')).toHaveLength(1)
     })
 
     it('re-measures the toast when the window becomes visible', async () => {
@@ -211,7 +211,7 @@ describe('useRenameNotice', () => {
       })
       await resizeTo(1280)
 
-      expect(screen.queryByText('Termul is now Troupe')).toBeNull()
+      expect(screen.queryByText('Termul is now Velageist')).toBeNull()
       expect(localStorage.getItem('termul.renameNotice')).toBe('dismissed')
     })
   })

@@ -95,7 +95,7 @@ describe('McpServersSettings', () => {
   it('makes no MCP-over-ACP claim (issue #362)', () => {
     // The Rust schema is built without `unstable_mcp_over_acp`, so an agent's
     // `mcpCapabilities.acp` is dropped on parse. The page no longer mentions
-    // the capability at all, so it cannot claim Troupe keeps it.
+    // the capability at all, so it cannot claim Velageist keeps it.
     render(<McpServersSettings />)
     expect(screen.queryByText(/MCP-over-ACP/)).not.toBeInTheDocument()
   })
@@ -551,7 +551,7 @@ describe('McpServersSettings', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
       await waitFor(() =>
         expect(toastError).toHaveBeenCalledWith(
-          "This server's sign-in link isn't a secure https link, so Troupe didn't open it."
+          "This server's sign-in link isn't a secure https link, so Velageist didn't open it."
         )
       )
 

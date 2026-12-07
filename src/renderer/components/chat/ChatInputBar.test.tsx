@@ -753,7 +753,7 @@ describe('ChatInputBar + menu', () => {
       'Add files',
       '@Mention@',
       '/Slash commands/',
-      'Troupe tools'
+      'Velageist tools'
     ])
   })
 
@@ -2619,7 +2619,7 @@ describe('ChatInputBar conversation mentions', () => {
       ctrlKey: false
     })
     const menu = await screen.findByRole('menu')
-    for (const name of [/Mention/, /Slash commands/, 'Troupe tools']) {
+    for (const name of [/Mention/, /Slash commands/, 'Velageist tools']) {
       expect(within(menu).getByRole('menuitem', { name })).toHaveAttribute('data-disabled')
     }
     fireEvent.keyDown(menu, { key: 'Escape' })
@@ -2760,7 +2760,7 @@ describe('ChatInputBar conversation mentions', () => {
           type: 'text',
           text:
             '<termul-conversation id="chat-2" title="Fix web reconnect">\n' +
-            'Transcript of the Troupe chat "Fix web reconnect" with an agent, attached by the user as context.\n\n' +
+            'Transcript of the Velageist chat "Fix web reconnect" with an agent, attached by the user as context.\n\n' +
             'User: why does it drop?\n' +
             'Agent: Backoff resets too early.\n' +
             '</termul-conversation>'
@@ -2788,7 +2788,7 @@ describe('ChatInputBar conversation mentions', () => {
           type: 'text',
           text:
             `<termul-conversation id="long" title="${capped}">\n` +
-            `Transcript of the Troupe chat "${capped}" with an agent, attached by the user as context.\n\n` +
+            `Transcript of the Velageist chat "${capped}" with an agent, attached by the user as context.\n\n` +
             'User: why does it drop?\n' +
             'Agent: Backoff resets too early.\n' +
             '</termul-conversation>'

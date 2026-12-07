@@ -201,7 +201,7 @@ describe('McpCatalogBrowser', () => {
     expect(blocked.getByText('Deprecated')).toBeInTheDocument()
     expect(
       blocked.getByText(
-        'It sets NODE_OPTIONS, an environment variable Troupe blocks because it can change what runs.'
+        'It sets NODE_OPTIONS, an environment variable Velageist blocks because it can change what runs.'
       )
     ).toBeInTheDocument()
 
@@ -285,7 +285,7 @@ describe('McpCatalogBrowser', () => {
       .mockResolvedValueOnce(page([installable]))
     render(<McpCatalogBrowser />)
 
-    expect(await screen.findByText("Troupe couldn't load the MCP catalog.")).toBeInTheDocument()
+    expect(await screen.findByText("Velageist couldn't load the MCP catalog.")).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByText('1 server')).toBeInTheDocument()
@@ -385,7 +385,7 @@ describe('McpCatalogBrowser catalog source', () => {
     status.mockResolvedValue({ success: false, error: 'boom', code: 'IO' })
     render(<McpCatalogBrowser />)
 
-    const note = await screen.findByText("Troupe couldn't check where the catalog comes from.")
+    const note = await screen.findByText("Velageist couldn't check where the catalog comes from.")
     expect(follows(note, searchBox())).toBe(true)
   })
 
@@ -414,7 +414,7 @@ describe('McpCatalogBrowser catalog source', () => {
     render(<McpCatalogBrowser />)
 
     expect(
-      await screen.findByText("Troupe couldn't check where the catalog comes from.")
+      await screen.findByText("Velageist couldn't check where the catalog comes from.")
     ).toBeInTheDocument()
     expect(screen.queryByTestId('mcp-catalog-source-placeholder')).toBeNull()
   })

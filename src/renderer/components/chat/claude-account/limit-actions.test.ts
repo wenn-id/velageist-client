@@ -266,7 +266,7 @@ describe('applyClaudeLimitAction', () => {
     applyClaudeLimitAction(failed, 7)
     applyClaudeLimitAction(failed, 7)
     expect(toast.warning).toHaveBeenCalledTimes(1)
-    expect(toast.warning).toHaveBeenCalledWith('Troupe could not continue the chat', {
+    expect(toast.warning).toHaveBeenCalledWith('Velageist could not continue the chat', {
       description: 'The host restarted while this chat waited for its limit to reset.'
     })
     applyClaudeLimitAction(failed, 12)

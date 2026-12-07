@@ -31,11 +31,11 @@ function dotComponents(scope: string, hue: string): string {
 }
 
 const HUES = ['amber', 'emerald', 'blue', 'violet'] as const
-/** Troupe Light's chat page and the raised card the Notes panel draws on. */
+/** Velageist Light's chat page and the raised card the Notes panel draws on. */
 const SURFACES = [TERMUL_LIGHT_CHROME.background, TERMUL_LIGHT_CHROME.card]
 
 describe('note dot contrast', () => {
-  it.each(HUES)('the %s dot clears 3.5:1 on Troupe Light surfaces', (hue) => {
+  it.each(HUES)('the %s dot clears 3.5:1 on Velageist Light surfaces', (hue) => {
     const dot = oklchComponentsToHex(dotComponents(':root:not(.dark)', hue))
     for (const surface of SURFACES) {
       expect(contrastRatio(dot, surface), `${hue} ${dot} on ${surface}`).toBeGreaterThanOrEqual(3.5)

@@ -148,7 +148,7 @@ vi.mock('@/components/onboarding/onboarding-gate', () => ({
   useOnboardingGate: () => ({ state: onboardingGateRef.current, close: () => {} })
 }))
 vi.mock('@/components/onboarding/Onboarding', () => ({
-  Onboarding: () => <div>Welcome to Troupe</div>
+  Onboarding: () => <div>Welcome to Velageist</div>
 }))
 
 vi.mock('@/stores/app-settings-store', () => ({
@@ -660,7 +660,7 @@ describe('WorkspaceLayout - Empty States', () => {
       onboardingGateRef.current = 'show'
       renderWithRouter()
 
-      expect(screen.getByText('Welcome to Troupe')).toBeInTheDocument()
+      expect(screen.getByText('Welcome to Velageist')).toBeInTheDocument()
       expect(screen.queryByText('No Projects Yet')).not.toBeInTheDocument()
     })
 

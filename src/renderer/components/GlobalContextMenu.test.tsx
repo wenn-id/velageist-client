@@ -228,7 +228,7 @@ describe('GlobalContextMenu isolation from nested custom menus', () => {
   })
 })
 
-describe('GlobalContextMenu Open in Troupe browser', () => {
+describe('GlobalContextMenu Open in Velageist browser', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.restoreAllMocks()
@@ -254,8 +254,8 @@ describe('GlobalContextMenu Open in Troupe browser', () => {
   it('offers the item first on an http(s) link and opens the link with it', () => {
     fireEvent.contextMenu(renderLink('http://localhost:4321'))
 
-    expect(menuItemLabels()[0]).toBe('Open in Troupe browser')
-    fireEvent.click(itemByLabel('Open in Troupe browser'))
+    expect(menuItemLabels()[0]).toBe('Open in Velageist browser')
+    fireEvent.click(itemByLabel('Open in Velageist browser'))
     expect(mockOpenUrlInTroupeBrowser).toHaveBeenCalledWith('http://localhost:4321/')
     expect(mockToastError).not.toHaveBeenCalled()
   })
@@ -267,13 +267,13 @@ describe('GlobalContextMenu Open in Troupe browser', () => {
     } as unknown as Selection)
     fireEvent.contextMenu(screen.getByTestId('code'))
 
-    fireEvent.click(itemByLabel('Open in Troupe browser'))
+    fireEvent.click(itemByLabel('Open in Velageist browser'))
     expect(mockOpenUrlInTroupeBrowser).toHaveBeenCalledWith('http://localhost:4321/')
   })
 
   it('leaves the item out for non-http links and plain text', () => {
     fireEvent.contextMenu(renderLink('mailto:someone@example.com'))
-    expect(menuItemLabels()).not.toContain('Open in Troupe browser')
+    expect(menuItemLabels()).not.toContain('Open in Velageist browser')
   })
 
   it('leaves the item out outside the desktop app', () => {
@@ -290,7 +290,7 @@ describe('GlobalContextMenu Open in Troupe browser', () => {
   it('shows an error when no pane can hold the tab', () => {
     mockOpenUrlInTroupeBrowser.mockReturnValue(false)
     fireEvent.contextMenu(renderLink('http://localhost:4321'))
-    fireEvent.click(itemByLabel('Open in Troupe browser'))
+    fireEvent.click(itemByLabel('Open in Velageist browser'))
     expect(mockToastError).toHaveBeenCalledOnce()
   })
 })

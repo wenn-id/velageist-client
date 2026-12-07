@@ -1,7 +1,7 @@
 import type { ThemeSyntaxOverrides } from './types'
 
 /**
- * Troupe dark syntax, Vercel Geist style.
+ * Velageist dark syntax, Vercel Geist style.
  *
  * Pink is a keyword. Green is a string. Purple is a function or type.
  * Indigo is a name being declared. Sky is a number, boolean or null.

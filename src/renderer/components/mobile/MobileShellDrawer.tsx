@@ -385,13 +385,13 @@ export function MobileShellDrawer({
               <>
                 <TermulMark size={20} className="ml-2 shrink-0" />
                 <SheetTitle ref={titleRef} tabIndex={-1} className="text-base font-semibold">
-                  Troupe
+                  Velageist
                 </SheetTitle>
               </>
             ) : (
               <>
                 <SheetTitle ref={titleRef} tabIndex={-1} className="sr-only">
-                  Troupe
+                  Velageist
                 </SheetTitle>
                 <div className="min-w-0 flex-1">
                   <DrawerProjectRow

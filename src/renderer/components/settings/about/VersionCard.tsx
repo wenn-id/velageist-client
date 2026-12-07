@@ -16,9 +16,9 @@ import { type UpdaterErrorSource, useUpdaterActions, useUpdaterState } from '@/s
 export const APP_VERSION = `v${import.meta.env.PACKAGE_VERSION || '0.1.0'}`
 
 const ERROR_COPY: Record<UpdaterErrorSource, string> = {
-  check: 'Troupe could not check for updates. Check your connection, then try again.',
-  download: 'Troupe could not download the update. Check your connection, then try again.',
-  install: 'Troupe could not install the update. Try again, or download it from the release page.'
+  check: 'Velageist could not check for updates. Check your connection, then try again.',
+  download: 'Velageist could not download the update. Check your connection, then try again.',
+  install: 'Velageist could not install the update. Try again, or download it from the release page.'
 }
 
 const ERROR_STATUS: Record<UpdaterErrorSource, string> = {
@@ -43,7 +43,7 @@ interface CardState {
 }
 
 /**
- * Your Troupe version and the whole update flow in one card: one action slot
+ * Your Velageist version and the whole update flow in one card: one action slot
  * at the right (Check for updates, Download, Install and restart, Try again,
  * or a disabled button with a spinner while it works) and one detail band
  * under the row. Desktop only; the update toasts read the same store.
@@ -171,7 +171,7 @@ export function VersionCard({ isAurUpdater }: { isAurUpdater: boolean }): React.
           dot: 'success',
           line: `Version ${version} is downloaded.`,
           action: primaryButton('Install and restart', install),
-          band: quietBand('Troupe restarts to install it, and running terminal sessions close.')
+          band: quietBand('Velageist restarts to install it, and running terminal sessions close.')
         }
       }
       if (isPreparingDownload) {
@@ -181,7 +181,7 @@ export function VersionCard({ isAurUpdater }: { isAurUpdater: boolean }): React.
           action: busyButton('Preparing…'),
           band: (
             <>
-              {quietBand('Backing up your Troupe data before the download starts.')}
+              {quietBand('Backing up your Velageist data before the download starts.')}
               <ProgressBar label="Preparing the update" />
             </>
           )
@@ -247,7 +247,7 @@ export function VersionCard({ isAurUpdater }: { isAurUpdater: boolean }): React.
       action: checkButton,
       band: skippedVersion ? (
         <p className="text-xs leading-4 text-muted-foreground">
-          You skipped version <span className="font-mono">{skippedVersion}</span>. Troupe offers
+          You skipped version <span className="font-mono">{skippedVersion}</span>. Velageist offers
           updates again when a newer version is out.
         </p>
       ) : null

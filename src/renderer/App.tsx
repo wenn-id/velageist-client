@@ -148,7 +148,7 @@ function AppEffects(): null {
   // Background Update Check: advisory only, never auto-applies (Q8/Q10).
   // Same cadence as the desktop root; failures are silent on both surfaces.
   useAcpUpdateChecks()
-  // Agent names, logos and brand colours from Troupe's registry. Both roots.
+  // Agent names, logos and brand colours from Velageist's registry. Both roots.
   useAgentOverlayLoader()
   // One-shot: prime the server write-admission capability cache from
   // `GET /health` so write-gated web surfaces (e.g. the worktree picker) reflect

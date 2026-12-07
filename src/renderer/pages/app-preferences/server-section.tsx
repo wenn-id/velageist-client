@@ -98,7 +98,7 @@ function ServerSectionInner(): React.JSX.Element {
       {config && (
         <SettingsGroup title="Connect another device">
           <p className="text-xs text-muted-foreground">
-            Scan the QR code to open this Troupe server on a phone or tablet.
+            Scan the QR code to open this Velageist server on a phone or tablet.
           </p>
           <div id={rowId('server-qr')} className={cn('scroll-mt-4 px-4 py-3', SETTINGS_CARD_CLASS)}>
             <ServerQrPanel config={config} lanHost={lanHost} allowWrites={allowWrites} />

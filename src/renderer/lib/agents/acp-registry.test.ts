@@ -50,7 +50,7 @@ describe('deriveAgentConfig', () => {
 
   it('lists Hermes Agent as a bundled agent that runs `hermes acp` from PATH', () => {
     // Hermes Agent (Nous Research) is not in the ACP registry, so it ships in
-    // the bundled Troupe overlay (troupe.json); its installer puts `hermes` on
+    // the bundled Velageist overlay (troupe.json); its installer puts `hermes` on
     // PATH, and `hermes acp` serves ACP over stdio.
     const hermes = REGISTRY_AGENTS.find((entry) => entry.id === 'hermes')
     expect(hermes?.name).toBe('Hermes Agent')

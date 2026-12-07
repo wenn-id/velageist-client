@@ -32,7 +32,7 @@ export function describeComuFailure(failure: ComuPolicyFailure): string {
     case 'limit_exceeded':
       return 'Too many apps are already in this allow-list.'
     case 'policy_read_only':
-      return 'These rules were saved by a newer version of Troupe and cannot be edited here.'
+      return 'These rules were saved by a newer version of Velageist and cannot be edited here.'
     default:
       return failure.message || 'Could not update Computer Use rules.'
   }
@@ -50,7 +50,7 @@ function Loading(): React.JSX.Element {
 function ReadOnlyNotice(): React.JSX.Element {
   return (
     <SettingsNotice>
-      These rules were saved by a newer version of Troupe, or their file is damaged. You can read
+      These rules were saved by a newer version of Velageist, or their file is damaged. You can read
       them but not change them.
     </SettingsNotice>
   )
@@ -264,8 +264,8 @@ export function ComuAppPolicy(): React.JSX.Element {
           <SwitchRow
             id={COMU_ANCHORS.appEnabled}
             controlId="comu-enabled"
-            label="Enable Computer Use (Troupe Comu)"
-            description="Let agents inspect and operate native desktop apps on this machine using the comu_* tools. Troupe itself is always off-limits."
+            label="Enable Computer Use (Velageist Comu)"
+            description="Let agents inspect and operate native desktop apps on this machine using the comu_* tools. Velageist itself is always off-limits."
             checked={policy.enabled}
             disabled={locked}
             onToggle={(enabled) => {
@@ -409,7 +409,7 @@ export function ComuAppPolicy(): React.JSX.Element {
       <AllowedAppsEditor
         id={COMU_ANCHORS.appAllowedApps}
         label="Allowed apps in every project"
-        description="Agents operate these apps without asking across all projects. Troupe itself can never be added."
+        description="Agents operate these apps without asking across all projects. Velageist itself can never be added."
         entries={policy.allowedApps}
         disabled={locked}
         onAdd={(app) => edit({ op: 'add_app', app })}

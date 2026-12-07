@@ -395,7 +395,7 @@ describe.each([webCarrier(), channelCarrier()])('/ws contract over $name', (carr
     await expect(transport.listAgents()).resolves.toEqual([])
   })
 
-  it('reads the Troupe agent overlay with get_acp_agent_overlay', async () => {
+  it('reads the Velageist agent overlay with get_acp_agent_overlay', async () => {
     await transport.connect()
 
     await expect(transport.getAgentOverlay()).resolves.toEqual(AGENT_OVERLAY)

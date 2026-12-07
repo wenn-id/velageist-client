@@ -93,7 +93,7 @@ describe('VersionCard', () => {
   it('shows the backup step, then the download progress', () => {
     renderCard({ updateAvailable: true, version: '0.5.1', isPreparingDownload: true })
     expect(
-      screen.getByText('Backing up your Troupe data before the download starts.')
+      screen.getByText('Backing up your Velageist data before the download starts.')
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Preparing…' })).toBeDisabled()
   })
