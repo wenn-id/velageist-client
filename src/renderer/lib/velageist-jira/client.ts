@@ -102,6 +102,14 @@ export async function fetchJiraContextBundle(
   return callBridge(config, { action: 'getContextBundle', issueKey }, fetchImpl)
 }
 
+export async function enrichJiraIssueSpec(
+  config: JiraBridgeConfig,
+  issueKey: string,
+  fetchImpl?: typeof fetch
+): Promise<{ ok: boolean; issue: JiraIssueSummary; newReadinessScore: number }> {
+  return callBridge(config, { action: 'enrichSpec', issueKey }, fetchImpl)
+}
+
 export async function registerJiraAgentSession(
   config: JiraBridgeConfig,
   input: {

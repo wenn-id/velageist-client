@@ -33,6 +33,26 @@ export interface VelageistSessionHistoryEntry {
   at: string
 }
 
+export interface JiraConfluenceDoc {
+  id: string
+  title: string
+  space: string
+  excerpt: string
+  url: string
+  lastModified?: string | null
+}
+
+export interface JiraRemoteLink {
+  title: string
+  url: string
+}
+
+export interface ShipConfidence {
+  status: 'verified' | 'unverified' | 'blocked' | 'in-progress'
+  verified: boolean
+  reason: string
+}
+
 export interface VelageistAgentSession {
   issueKey: string
   projectKey: string
@@ -43,6 +63,8 @@ export interface VelageistAgentSession {
   summary: string
   prUrl?: string
   testResults?: string
+  confidence?: ShipConfidence | null
+  transitionedTo?: string
   startedAt?: string
   updatedAt: string
   history?: VelageistSessionHistoryEntry[]
@@ -60,6 +82,9 @@ export interface JiraIssueSummary {
   labels: string[]
   updated: string | null
   linkedIssues: JiraLinkedIssue[]
+  remoteLinks?: JiraRemoteLink[]
+  confluenceDocs?: JiraConfluenceDoc[]
+  confluenceStatus?: string
   recentComments: JiraComment[]
   suggestedBranchSlug: string
   suggestedBranchName: string

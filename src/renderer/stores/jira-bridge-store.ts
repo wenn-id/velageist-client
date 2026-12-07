@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import {
+  enrichJiraIssueSpec,
   fetchJiraContextBundle,
   listJiraIssues,
   listTeamAgentActivity,
@@ -72,6 +73,7 @@ interface JiraBridgeState {
   testConnection: () => Promise<boolean>
   refreshIssues: (jql?: string) => Promise<void>
   selectIssue: (issueKey: string) => Promise<void>
+  enrichIssue: (issueKey: string) => Promise<number | null>
   syncProgress: (input: {
     issueKey: string
     stage: VelageistStage
@@ -172,6 +174,21 @@ export const useJiraBridgeStore = create<JiraBridgeState>((set, get) => ({
       })
     } finally {
       set({ loadingBundle: false })
+    }
+  },
+
+  enrichIssue: async (issueKey) => {
+    try {
+      const res = await enrichJiraIssueSpec(get().config, issueKey)
+      await get().refreshIssues()
+      await get().selectIssue(issueKey)
+      return res.newReadinessScore
+    } catch (err) {
+      set({
+        connectionStatus: 'error',
+        connectionMessage: err instanceof Error ? err.message : 'Failed to enrich issue spec'
+      })
+      return null
     }
   },
 

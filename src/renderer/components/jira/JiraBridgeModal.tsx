@@ -61,6 +61,7 @@ export function JiraBridgeModal(): React.JSX.Element {
   const testConnection = useJiraBridgeStore((s) => s.testConnection)
   const refreshIssues = useJiraBridgeStore((s) => s.refreshIssues)
   const selectIssue = useJiraBridgeStore((s) => s.selectIssue)
+  const enrichIssue = useJiraBridgeStore((s) => s.enrichIssue)
   const syncProgress = useJiraBridgeStore((s) => s.syncProgress)
 
   const activeProject = useActiveProject()
@@ -68,6 +69,7 @@ export function JiraBridgeModal(): React.JSX.Element {
   const [useWorktree, setUseWorktree] = useState(true)
   const [autoSend, setAutoSend] = useState(false)
   const [launching, setLaunching] = useState(false)
+  const [enriching, setEnriching] = useState(false)
 
   // Quick-paste JSON fallback (works even before entering a Bridge Token)
   const [pasteJson, setPasteJson] = useState('')
@@ -345,9 +347,50 @@ export function JiraBridgeModal(): React.JSX.Element {
                     </div>
 
                     {activeIssue.readiness.missing.length > 0 && (
-                      <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-300">
-                        <span className="font-medium">Missing context signals: </span>
-                        {activeIssue.readiness.missing.join(' · ')}
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-300">
+                        <div>
+                          <span className="font-medium">Missing context signals: </span>
+                          {activeIssue.readiness.missing.join(' · ')}
+                        </div>
+                        {config.bridgeToken.trim() ? (
+                          <Button
+                            variant="outline"
+                            size="xs"
+                            disabled={enriching}
+                            onClick={async () => {
+                              setEnriching(true)
+                              try {
+                                const score = await enrichIssue(activeIssue.issueKey)
+                                if (score !== null) {
+                                  toast.success(
+                                    `Enriched ${activeIssue.issueKey} — Context Readiness: ${score}/100`
+                                  )
+                                }
+                              } finally {
+                                setEnriching(false)
+                              }
+                            }}
+                          >
+                            {enriching ? <Spinner size={12} decorative /> : null}
+                            Enrich Spec in Jira
+                          </Button>
+                        ) : null}
+                      </div>
+                    )}
+
+                    {activeIssue.confluenceDocs && activeIssue.confluenceDocs.length > 0 && (
+                      <div className="rounded-md border border-sky-500/30 bg-sky-500/10 p-2.5 text-xs">
+                        <div className="font-medium text-sky-300">
+                          Matched Confluence Specs ({activeIssue.confluenceDocs.length})
+                        </div>
+                        <ul className="mt-1 flex flex-col gap-1 text-[11px] text-foreground">
+                          {activeIssue.confluenceDocs.map((doc) => (
+                            <li key={doc.id} className="truncate">
+                              <span className="font-medium">{doc.title}</span>{' '}
+                              <span className="text-muted-foreground">({doc.space})</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     )}
 
@@ -507,11 +550,22 @@ export function JiraBridgeModal(): React.JSX.Element {
                       key={s.issueKey}
                       className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3 text-xs"
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="font-mono font-semibold text-primary">{s.issueKey}</span>
-                        <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase">
-                          {s.stage}
-                        </span>
+                        <div className="flex items-center gap-1">
+                          {s.confidence?.status === 'verified' ? (
+                            <span className="rounded border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
+                              VERIFIED
+                            </span>
+                          ) : s.confidence?.status === 'unverified' ? (
+                            <span className="rounded border border-rose-500/30 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium text-rose-400">
+                              UNVERIFIED
+                            </span>
+                          ) : null}
+                          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase">
+                            {s.stage}
+                          </span>
+                        </div>
                       </div>
                       <span className="font-medium text-foreground">{s.agentName}</span>
                       <code className="text-[11px] text-muted-foreground">{s.branchName}</code>

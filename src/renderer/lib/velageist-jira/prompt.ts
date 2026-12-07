@@ -35,6 +35,8 @@ export function buildJiraHandoffPrompt(
     | 'status'
     | 'labels'
     | 'linkedIssues'
+    | 'confluenceDocs'
+    | 'remoteLinks'
     | 'recentComments'
     | 'readiness'
   >,
@@ -67,6 +69,17 @@ export function buildJiraHandoffPrompt(
     '## Description & Acceptance Criteria',
     issue.description.trim() || '_No description provided on the Jira ticket._'
   )
+
+  if (issue.confluenceDocs && issue.confluenceDocs.length > 0) {
+    lines.push(
+      '',
+      '## Matched Confluence Specs',
+      ...issue.confluenceDocs.map(
+        (doc) =>
+          `- **${doc.title}** (${doc.space}): ${doc.url}${doc.excerpt ? `\n  > ${doc.excerpt}` : ''}`
+      )
+    )
+  }
 
   if (issue.linkedIssues.length > 0) {
     lines.push(
