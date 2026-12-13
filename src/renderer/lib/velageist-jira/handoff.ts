@@ -12,6 +12,7 @@ import { useAcpStore } from '@/stores/acp-store'
 import { registerJiraAgentSession } from './client'
 import { buildJiraHandoffPrompt, jiraBranchSlug } from './prompt'
 import type { JiraBridgeConfig, JiraIssueSummary } from './types'
+import { checkoutFor, registrationFor } from './worker'
 
 export interface JiraLaunchOptions {
   projectId: string
@@ -68,8 +69,9 @@ export async function launchJiraIssueWorktree(options: JiraLaunchOptions): Promi
     }
   }
 
-  const promptText = buildJiraHandoffPrompt(issue, branchName)
-  const firstTurnBlocks: ContentBlock[] | null = autoSend
+  let launchCwd = projectRoot
+  let promptText = buildJiraHandoffPrompt(issue, branchName)
+  let firstTurnBlocks: ContentBlock[] | null = autoSend
     ? [{ type: 'text', text: promptText }]
     : null
 
@@ -89,9 +91,15 @@ export async function launchJiraIssueWorktree(options: JiraLaunchOptions): Promi
       newWorktree,
       placeholder: firstTurnBlocks ? { initialUserBlocks: firstTurnBlocks } : undefined,
       beforeStart: async (checkout) => {
-        if (checkout.worktreeBranch) {
-          branchName = checkout.worktreeBranch
-        }
+        launchCwd = checkout.launchCwd
+        const listing =
+          isGitRepo && !checkout.worktreeBranch
+            ? await worktreeApi.list(launchCwd).catch(() => null)
+            : null
+        const current = listing?.success ? checkoutFor(launchCwd, listing.data ?? []) : undefined
+        branchName = checkout.worktreeBranch || current?.branchName || 'current checkout'
+        promptText = buildJiraHandoffPrompt(issue, branchName)
+        if (autoSend) firstTurnBlocks = [{ type: 'text', text: promptText }]
         return { blocks: firstTurnBlocks }
       },
       onAdopt: (_from, to) => {
@@ -103,18 +111,26 @@ export async function launchJiraIssueWorktree(options: JiraLaunchOptions): Promi
     seedDraft(sessionId)
 
     if (bridgeConfig?.bridgeUrl.trim() && bridgeConfig?.bridgeToken.trim()) {
-      await registerJiraAgentSession(bridgeConfig, {
-        issueKey: issue.issueKey,
-        agentName: `${agent.name} (Velageist)`,
-        branchName,
-        planSummary: `Launched ${agent.name} for ${issue.issueKey}: ${issue.summary}`
-      }).catch((err) => {
+      try {
+        const listing = isGitRepo ? await worktreeApi.list(launchCwd) : null
+        const checkout = listing?.success ? checkoutFor(launchCwd, listing.data ?? []) : undefined
+        if (checkout && branchName !== 'current checkout' && branchName !== checkout.branchName) {
+          throw new Error('Branch changed during launch. Check the worker before registering.')
+        }
+        await registerJiraAgentSession(
+          bridgeConfig,
+          registrationFor(issue, agent.name, sessionId, checkout ?? { branchName, headCommit: '' })
+        )
+      } catch (err) {
+        toast.warning('Worker started locally. Jira registration was not confirmed.', {
+          description: err instanceof Error ? err.message : 'Check Bridge Setup.'
+        })
         void logFrontendError({
           level: 'warn',
           source: 'velageist.jira.register',
-          message: err instanceof Error ? err.message : String(err)
+          message: 'Jira worker registration was not confirmed.'
         })
-      })
+      }
     }
 
     toast.success(`Velageist launched ${issue.issueKey}`, {

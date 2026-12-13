@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import { logFrontendError } from '@/lib/log-api'
+import { randomUUID } from '@/lib/uuid'
 import {
   enrichJiraIssueSpec,
   fetchJiraContextBundle,
@@ -11,9 +13,12 @@ import type {
   JiraBridgeConfig,
   JiraContextBundle,
   JiraIssueSummary,
-  VelageistAgentSession,
-  VelageistStage
+  JiraProgressDraft,
+  VelageistAgentSession
 } from '@/lib/velageist-jira/types'
+import { checkoutFor, progressFor } from '@/lib/velageist-jira/worker'
+import { worktreeApi } from '@/lib/worktree-api'
+import { useAcpStore } from './acp-store'
 
 const STORAGE_KEY = 'velageist.jiraBridge.config.v1'
 
@@ -74,14 +79,11 @@ interface JiraBridgeState {
   refreshIssues: (jql?: string) => Promise<void>
   selectIssue: (issueKey: string) => Promise<void>
   enrichIssue: (issueKey: string) => Promise<number | null>
-  syncProgress: (input: {
-    issueKey: string
-    stage: VelageistStage
-    summary: string
-    prUrl?: string
-    testResults?: string
-    addComment?: boolean
-  }) => Promise<boolean>
+  syncProgress: (
+    worker: VelageistAgentSession,
+    projectId: string,
+    draft: JiraProgressDraft
+  ) => Promise<string | null>
 }
 
 export const useJiraBridgeStore = create<JiraBridgeState>((set, get) => ({
@@ -104,7 +106,13 @@ export const useJiraBridgeStore = create<JiraBridgeState>((set, get) => ({
   updateConfig: (patch) => {
     const next = { ...get().config, ...patch }
     savePersistedConfig(next)
-    set({ config: next })
+    set({
+      config: next,
+      teamSessions: [],
+      selectedBundle: null,
+      issues: [],
+      selectedIssueKey: null
+    })
   },
 
   testConnection: async () => {
@@ -126,17 +134,14 @@ export const useJiraBridgeStore = create<JiraBridgeState>((set, get) => ({
   },
 
   refreshIssues: async (jql) => {
+    const config = get().config
     set({ loadingIssues: true })
     try {
-      const config = get().config
       const [issueRes, teamRes] = await Promise.all([
         listJiraIssues(config, { projectKey: config.defaultProjectKey, jql }),
-        listTeamAgentActivity(config, config.defaultProjectKey).catch(() => ({
-          projectKey: config.defaultProjectKey,
-          count: 0,
-          sessions: [] as VelageistAgentSession[]
-        }))
+        listTeamAgentActivity(config, config.defaultProjectKey)
       ])
+      if (get().config !== config) return
       set({
         issues: issueRes.issues,
         teamSessions: teamRes.sessions,
@@ -147,7 +152,9 @@ export const useJiraBridgeStore = create<JiraBridgeState>((set, get) => ({
         void get().selectIssue(issueRes.issues[0].issueKey)
       }
     } catch (err) {
+      if (get().config !== config) return
       set({
+        teamSessions: [],
         connectionStatus: 'error',
         connectionMessage: err instanceof Error ? err.message : 'Failed to fetch Jira issues'
       })
@@ -192,21 +199,44 @@ export const useJiraBridgeStore = create<JiraBridgeState>((set, get) => ({
     }
   },
 
-  syncProgress: async (input) => {
+  syncProgress: async (worker, projectId, draft) => {
+    if (get().syncingProgress) return null
+    const config = get().config
     set({ syncingProgress: true })
     try {
-      await postJiraAgentProgress(get().config, input)
-      await get().refreshIssues()
-      if (get().selectedIssueKey === input.issueKey) {
-        await get().selectIssue(input.issueKey)
+      const local = worker.sessionId && useAcpStore.getState().sessions[worker.sessionId]
+      if (
+        !local ||
+        local.status === 'closed' ||
+        local.projectId !== projectId ||
+        !get().teamSessions.includes(worker)
+      ) {
+        throw new Error('Reload the session list and select a local worker in this project.')
       }
-      return true
+      const listing = await worktreeApi.list(local.cwd)
+      const checkout = listing.success ? checkoutFor(local.cwd, listing.data ?? []) : undefined
+      const input = progressFor(worker, checkout, draft, randomUUID())
+      if (get().config !== config) throw new Error('Bridge changed. Reload sessions first.')
+      const result = await postJiraAgentProgress(config, input)
+      await get().refreshIssues()
+      if (get().selectedIssueKey === worker.issueKey) await get().selectIssue(worker.issueKey)
+      if (draft.testResults && !input.testResults && !input.evidence) {
+        return 'HEAD changed or is unavailable. Results were omitted. Sync testing at the current commit before sending new evidence.'
+      }
+      if (result.replayed)
+        return 'Forge confirmed the previous event. No duplicate update was sent to Jira.'
+      return result.session.confidence?.reason || 'Forge confirmed the worker update.'
     } catch (err) {
+      void logFrontendError({
+        level: 'warn',
+        source: 'velageist.jira.progress',
+        message: 'Worker update not confirmed.'
+      })
       set({
         connectionStatus: 'error',
         connectionMessage: err instanceof Error ? err.message : 'Failed to sync progress to Jira'
       })
-      return false
+      return null
     } finally {
       set({ syncingProgress: false })
     }

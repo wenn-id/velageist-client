@@ -4,7 +4,8 @@ import {
   listJiraIssues,
   parseDispatchPayloadJson,
   pingJiraBridge,
-  postJiraAgentProgress
+  postJiraAgentProgress,
+  registerJiraAgentSession
 } from '@/lib/velageist-jira/client'
 import type { JiraBridgeConfig } from '@/lib/velageist-jira/types'
 
@@ -12,6 +13,16 @@ const TEST_CONFIG: JiraBridgeConfig = {
   bridgeUrl: 'https://example.hello.atlassian-dev.net/x1/test-trigger',
   bridgeToken: 'vlg_test_secret',
   defaultProjectKey: 'KAN'
+}
+
+const ready = { ok: true, capabilities: ['parallel-sessions-v1'] }
+const worker = {
+  issueKey: 'KAN-1',
+  branchName: 'chat/kan-1-health',
+  headCommit: 'a'.repeat(40),
+  sessionId: 'worker-A',
+  eventId: 'event-A',
+  agentName: 'Demo'
 }
 
 describe('velageist-jira Forge bridge client', () => {
@@ -55,12 +66,15 @@ describe('velageist-jira Forge bridge client', () => {
     let sent: Record<string, unknown> = {}
     const mockFetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
       sent = JSON.parse(String(init?.body ?? '{}'))
+      if (sent.action === 'ping') return Response.json(ready)
       return new Response(
         JSON.stringify({
           ok: true,
           commentPosted: true,
           session: {
             issueKey: 'KAN-1',
+            sessionId: 'worker-A',
+            revision: 2,
             projectKey: 'KAN',
             agentName: 'Claude Code',
             branchName: 'chat/kan-1-health',
@@ -76,7 +90,9 @@ describe('velageist-jira Forge bridge client', () => {
     const res = await postJiraAgentProgress(
       TEST_CONFIG,
       {
-        issueKey: 'KAN-1',
+        ...worker,
+        expectedRevision: 1,
+        evidence: null,
         stage: 'pr-ready',
         summary: 'All checks passed',
         testResults: 'bun test: 6 passed',
@@ -101,5 +117,75 @@ describe('velageist-jira Forge bridge client', () => {
 
     expect(() => parseDispatchPayloadJson('not-json')).toThrow(JiraBridgeError)
     expect(() => parseDispatchPayloadJson('{"issueKey":"KAN-5"}')).toThrow(JiraBridgeError)
+  })
+})
+
+describe('parallel session transport', () => {
+  test('legacy bridge remains readable and receives zero writes', async () => {
+    const actions: string[] = []
+    const send = (async (_url, init) => {
+      actions.push(JSON.parse(String(init?.body)).action)
+      return Response.json({ ok: true, version: '5.0.0' })
+    }) as typeof fetch
+    await expect(registerJiraAgentSession(TEST_CONFIG, worker, send)).rejects.toThrow('read-only')
+    expect(actions).toEqual(['ping'])
+  })
+
+  test('acknowledgement without matching session identity is rejected', async () => {
+    const send = (async (_url, init) =>
+      Response.json(
+        JSON.parse(String(init?.body)).action === 'ping'
+          ? ready
+          : { ok: true, session: { ...worker, revision: 1, sessionId: 'other' } }
+      )) as typeof fetch
+    await expect(registerJiraAgentSession(TEST_CONFIG, worker, send)).rejects.toThrow(
+      'selected worker'
+    )
+  })
+
+  test('lost responses replay the exact registration and progress envelopes', async () => {
+    const bodies: string[] = []
+    const send = (async (_url, init) => {
+      const body = String(init?.body)
+      const input = JSON.parse(body)
+      if (input.action === 'ping') return Response.json(ready)
+      bodies.push(body)
+      if (bodies.length % 2) throw new Error('timeout')
+      return Response.json({
+        ok: true,
+        replayed: true,
+        session: { ...worker, revision: bodies.length / 2 }
+      })
+    }) as typeof fetch
+    await registerJiraAgentSession(TEST_CONFIG, worker, send)
+    await postJiraAgentProgress(
+      TEST_CONFIG,
+      {
+        ...worker,
+        eventId: 'progress-A',
+        stage: 'testing',
+        expectedRevision: 1,
+        summary: 'testing',
+        evidence: null
+      },
+      send
+    )
+    expect(bodies).toHaveLength(4)
+    expect(bodies[0]).toBe(bodies[1])
+    expect(bodies[2]).toBe(bodies[3])
+    expect(JSON.parse(bodies[2]).eventId).toBe('progress-A')
+  })
+
+  test('explicit uncertainty never retries or falls back to issue-only sync', async () => {
+    let writes = 0
+    const send = (async (_url, init) => {
+      if (JSON.parse(String(init?.body)).action === 'ping') return Response.json(ready)
+      writes++
+      return Response.json({ code: 'UNCERTAIN', error: 'Inspect Jira first' }, { status: 409 })
+    }) as typeof fetch
+    await expect(registerJiraAgentSession(TEST_CONFIG, worker, send)).rejects.toThrow(
+      'Inspect Jira first'
+    )
+    expect(writes).toBe(1)
   })
 })
