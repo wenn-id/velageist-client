@@ -1,6 +1,5 @@
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import react from '@vitejs/plugin-react-swc'
 import { defineConfig } from 'vite'
 import pkg from './package.json' with { type: 'json' }
 
@@ -38,11 +37,14 @@ const hmrPort = devPort < 65535 ? devPort + 1 : devPort - 1
 // build flavor and NEVER ships. Zero behavior change when the env is unset.
 const perfProfiling = process.env.TERMUL_PERF_PROFILING === '1'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root: './',
   base: '/',
 
-  plugins: [react()],
+  oxc: { jsx: { runtime: 'automatic' } },
+  plugins: [
+    command === 'serve' && import('@vitejs/plugin-react-swc').then(({ default: react }) => react())
+  ],
 
   resolve: {
     alias: {
@@ -93,4 +95,4 @@ export default defineConfig({
 
   // Env prefix for Tauri
   envPrefix: ['VITE_', 'TAURI_ENV_*']
-})
+}))
