@@ -11,6 +11,7 @@ import { BrowserAgentIndicator } from '@/components/browser/BrowserAgentStop'
 import { armModelPick } from '@/components/chat/agent-model-selector/use-agent-switch'
 import { MODEL_CATEGORY } from '@/components/chat/chat-input-bar-config'
 import { SkillFilesProvider } from '@/components/chat/skill-file-links'
+import { JiraRegistrationNotice } from '@/components/jira/JiraRegistrationNotice'
 import { openChangesTab } from '@/components/shell/column-tab-focus'
 import { TermulMark } from '@/components/TermulMark'
 import { Button } from '@/components/ui/button'
@@ -951,6 +952,7 @@ export function AgentChatPanel({
     >
       <ChatStartGlow show={isEmptyChat} reduced={reducedMotion} />
       <PendingRestartBanner sessionId={sessionId} />
+      {!isClosed && <JiraRegistrationNotice sessionId={sessionId} />}
       {isClosed && isOpeningHistory && !isLaunchingSession && (
         <div
           role="status"

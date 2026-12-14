@@ -67,6 +67,11 @@ export function JiraBridgeModal(): React.JSX.Element {
 
   const activeProject = useActiveProject()
   const [tab, setTab] = useState<ModalTab>(() => (config.bridgeToken ? 'issues' : 'setup'))
+  const setupRequested = useJiraBridgeStore((s) => s.setupRequested)
+  useEffect(() => {
+    if (setupRequested) setTab('setup')
+  }, [setupRequested])
+
   const [useWorktree, setUseWorktree] = useState(true)
   const [autoSend, setAutoSend] = useState(false)
   const [launching, setLaunching] = useState(false)
@@ -117,8 +122,7 @@ export function JiraBridgeModal(): React.JSX.Element {
         isGitRepo: Boolean(activeProject.isGitRepo),
         issue,
         useWorktree,
-        autoSend,
-        bridgeConfig: config
+        autoSend
       })
       if (ok) {
         close()

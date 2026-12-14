@@ -9,9 +9,9 @@ import { logFrontendError } from '@/lib/log-api'
 import { worktreeApi } from '@/lib/worktree-api'
 import { getDefaultCwdForProject } from '@/lib/worktree-context'
 import { useAcpStore } from '@/stores/acp-store'
-import { registerJiraAgentSession } from './client'
+import { useJiraBridgeStore } from '@/stores/jira-bridge-store'
 import { buildJiraHandoffPrompt, jiraBranchSlug } from './prompt'
-import type { JiraBridgeConfig, JiraIssueSummary } from './types'
+import type { JiraIssueSummary } from './types'
 import { checkoutFor, registrationFor } from './worker'
 
 export interface JiraLaunchOptions {
@@ -20,7 +20,6 @@ export interface JiraLaunchOptions {
   issue: JiraIssueSummary
   useWorktree: boolean
   autoSend: boolean
-  bridgeConfig?: JiraBridgeConfig
 }
 
 async function resolveHandoffAgent(): Promise<{ id: string; name: string } | null> {
@@ -40,7 +39,7 @@ async function resolveHandoffAgent(): Promise<{ id: string; name: string } | nul
  * session back to Atlassian Forge when bridge credentials are configured.
  */
 export async function launchJiraIssueWorktree(options: JiraLaunchOptions): Promise<boolean> {
-  const { projectId, isGitRepo, issue, useWorktree, autoSend, bridgeConfig } = options
+  const { projectId, isGitRepo, issue, useWorktree, autoSend } = options
 
   const agent = await resolveHandoffAgent()
   if (!agent) {
@@ -110,27 +109,21 @@ export async function launchJiraIssueWorktree(options: JiraLaunchOptions): Promi
     const sessionId = await started
     seedDraft(sessionId)
 
-    if (bridgeConfig?.bridgeUrl.trim() && bridgeConfig?.bridgeToken.trim()) {
-      try {
-        const listing = isGitRepo ? await worktreeApi.list(launchCwd) : null
-        const checkout = listing?.success ? checkoutFor(launchCwd, listing.data ?? []) : undefined
-        if (checkout && branchName !== 'current checkout' && branchName !== checkout.branchName) {
-          throw new Error('Branch changed during launch. Check the worker before registering.')
-        }
-        await registerJiraAgentSession(
-          bridgeConfig,
-          registrationFor(issue, agent.name, sessionId, checkout ?? { branchName, headCommit: '' })
-        )
-      } catch (err) {
-        toast.warning('Worker started locally. Jira registration was not confirmed.', {
-          description: err instanceof Error ? err.message : 'Check Bridge Setup.'
-        })
-        void logFrontendError({
-          level: 'warn',
-          source: 'velageist.jira.register',
-          message: 'Jira worker registration was not confirmed.'
-        })
-      }
+    // Registration is independent of the already running ACP session.
+    const listing = isGitRepo ? await worktreeApi.list(launchCwd).catch(() => null) : null
+    const checkout = listing?.success ? checkoutFor(launchCwd, listing.data ?? []) : undefined
+    const matches =
+      checkout && (branchName === 'current checkout' || branchName === checkout.branchName)
+    const registration = registrationFor(
+      issue,
+      agent.name,
+      sessionId,
+      matches ? checkout : { branchName, headCommit: '' }
+    )
+    if (checkout && !matches) {
+      useJiraBridgeStore.getState().markBranchMismatch(registration)
+    } else {
+      void useJiraBridgeStore.getState().registerWorker(registration)
     }
 
     toast.success(`Velageist launched ${issue.issueKey}`, {

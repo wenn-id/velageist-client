@@ -45,6 +45,12 @@ Requires the Forge bridge capability `parallel-sessions-v1` from [Forge #17](htt
 3. After committing changes, sync Coding or Testing to establish the new HEAD before reporting PR Ready. If HEAD differs or is unknown the client omits previous results and sends `evidence: null`. A plain text report remains self-reported. To submit CI results paste only the signed v1 evidence JSON object for the current commit. Forge makes the verification decision.
 4. Each registration uses event ID `register` scoped to the issue and session. Progress carries a fresh event ID and the displayed revision. A transport failure retries the identical request once. For STALE reload the worker list. For UNCERTAIN inspect Jira and the session before making any further update. The client never retries as an issue-only write.
 
+### Recover a Jira registration
+
+The worker chat shows local launch and Jira registration separately. If the bridge is unconfigured, open **Bridge Setup**, save the connection and select **Register in Jira**. If a request fails, check the message and choose **Retry registration** on the same chat. A retry reuses the original issue, session ID, event ID, branch and launch commit with the current bridge settings. If the branch changed during launch, restore it first.
+
+Registration state stays in memory for this app run. The retry record contains no bridge credentials. Replaying a confirmed event does not create another worker or reseed its draft. After a commit change, sync Coding or Testing to establish the new HEAD before submitting CI evidence.
+
 ## Development
 
 ```bash
