@@ -51,7 +51,12 @@ describe('ComposerAddMenu', () => {
     renderMenu()
     await openMenu()
     const items = screen.getAllByRole('menuitem').map((item) => item.textContent)
-    expect(items).toEqual(['Add files or photos', '@Mention@', '/Slash commands/', 'Velageist tools'])
+    expect(items).toEqual([
+      'Add files or photos',
+      '@Mention@',
+      '/Slash commands/',
+      'Velageist tools'
+    ])
   })
 
   it('lists the Velageist tools, marks a closed canvas, and inserts the picked tool after closing', async () => {

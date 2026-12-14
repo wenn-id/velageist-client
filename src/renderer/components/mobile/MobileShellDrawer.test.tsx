@@ -1373,7 +1373,10 @@ describe('MobileShellDrawer focus', () => {
 
       expect(within(dialog).queryByRole('textbox', { name: 'Rename zsh' })).toBeNull()
       expect(onRenameTerminal).not.toHaveBeenCalled()
-      expect(screen.getByRole('dialog', { name: 'Velageist' })).toHaveAttribute('data-state', 'open')
+      expect(screen.getByRole('dialog', { name: 'Velageist' })).toHaveAttribute(
+        'data-state',
+        'open'
+      )
       expect(within(dialog).getByRole('button', { name: 'Rename zsh' })).toHaveFocus()
     })
 

@@ -18,7 +18,8 @@ export const APP_VERSION = `v${import.meta.env.PACKAGE_VERSION || '0.1.0'}`
 const ERROR_COPY: Record<UpdaterErrorSource, string> = {
   check: 'Velageist could not check for updates. Check your connection, then try again.',
   download: 'Velageist could not download the update. Check your connection, then try again.',
-  install: 'Velageist could not install the update. Try again, or download it from the release page.'
+  install:
+    'Velageist could not install the update. Try again, or download it from the release page.'
 }
 
 const ERROR_STATUS: Record<UpdaterErrorSource, string> = {

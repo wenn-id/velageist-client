@@ -376,8 +376,8 @@ export function ImportChatsDialog({
             {configName ? `Import chats from ${configName}` : 'Import chats'}
           </DialogTitle>
           <DialogDescription>
-            Bring in chats from {agentName} sessions you ran outside Velageist. You can continue them
-            here afterwards.
+            Bring in chats from {agentName} sessions you ran outside Velageist. You can continue
+            them here afterwards.
           </DialogDescription>
         </DialogHeader>
 

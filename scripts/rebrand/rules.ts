@@ -198,7 +198,7 @@ export const KEEP_PATTERNS: readonly KeepPattern[] = [
     reason:
       'The one-time notice tells people who update that the app was renamed; it has to name the old product.',
     owner: 'keep forever',
-    pattern: /\bTermul is now Troupe\b/g,
+    pattern: /\bTermul is now Velageist\b/g,
     include: ['src/renderer/lib/rename-notice.ts', 'src/renderer/hooks/use-rename-notice.test.tsx']
   },
   {
