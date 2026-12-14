@@ -25,6 +25,7 @@ import { parseDispatchPayloadJson } from '@/lib/velageist-jira/client'
 import { launchJiraIssueWorktree } from '@/lib/velageist-jira/handoff'
 import { issueFromDispatchPayload } from '@/lib/velageist-jira/prompt'
 import type { JiraIssueSummary, VelageistStage } from '@/lib/velageist-jira/types'
+import { useAcpStore } from '@/stores/acp-store'
 import { useJiraBridgeStore } from '@/stores/jira-bridge-store'
 import { useActiveProject } from '@/stores/project-store'
 
@@ -75,7 +76,15 @@ export function JiraBridgeModal(): React.JSX.Element {
   const [pasteJson, setPasteJson] = useState('')
 
   // Sync progress form state
-  const [syncIssueKey, setSyncIssueKey] = useState('')
+  const [workerKey, setWorkerKey] = useState('')
+  const localSessions = useAcpStore((s) => s.sessions)
+  const workers = teamSessions.filter((row) => {
+    const local = row.sessionId && localSessions[row.sessionId]
+    return (
+      local && activeProject && local.projectId === activeProject.id && local.status !== 'closed'
+    )
+  })
+  const worker = workers.find((row) => `${row.issueKey}:${row.sessionId}` === workerKey)
   const [syncStage, setSyncStage] = useState<VelageistStage>('pr-ready')
   const [syncSummary, setSyncSummary] = useState('')
   const [syncTestResults, setSyncTestResults] = useState('')
@@ -83,17 +92,15 @@ export function JiraBridgeModal(): React.JSX.Element {
   const [syncAddComment, setSyncAddComment] = useState(true)
 
   useEffect(() => {
-    if (!isOpen) return
-    if (config.bridgeToken.trim() && issues.length === 0 && !loadingIssues) {
-      void refreshIssues()
-    }
-  }, [isOpen, config.bridgeToken, issues.length, loadingIssues, refreshIssues])
+    if (isOpen && tab !== 'setup' && config.bridgeToken.trim()) void refreshIssues()
+  }, [isOpen, tab, config.bridgeToken, refreshIssues])
 
-  useEffect(() => {
-    if (selectedIssueKey) {
-      setSyncIssueKey(selectedIssueKey)
-    }
-  }, [selectedIssueKey])
+  const selectWorker = (key: string) => {
+    setWorkerKey(key)
+    setSyncSummary('')
+    setSyncTestResults('')
+    setSyncPrUrl('')
+  }
 
   const activeIssue: JiraIssueSummary | null =
     selectedBundle?.issue ?? issues.find((i) => i.issueKey === selectedIssueKey) ?? null
@@ -132,28 +139,25 @@ export function JiraBridgeModal(): React.JSX.Element {
   }
 
   const handleSyncSubmit = async (): Promise<void> => {
-    const key = syncIssueKey.trim().toUpperCase()
-    if (!key || !syncSummary.trim()) {
-      toast.error('Enter a Jira issue key and progress summary first.')
+    if (!activeProject || !worker || !syncSummary.trim()) {
+      toast.error('Select a local worker and enter a progress summary first.')
       return
     }
-    const ok = await syncProgress({
-      issueKey: key,
+    const message = await syncProgress(worker, activeProject.id, {
       stage: syncStage,
       summary: syncSummary.trim(),
       testResults: syncTestResults.trim() || undefined,
       prUrl: syncPrUrl.trim() || undefined,
       addComment: syncAddComment
     })
-    if (ok) {
-      toast.success(`Synced ${key} [${syncStage}] to Atlassian Jira`, {
-        description: syncAddComment
-          ? 'Updated Forge Mission Control and posted Jira comment.'
-          : 'Updated Forge Mission Control.'
-      })
+    if (message) {
+      toast.success(`Synced ${worker.issueKey} [${syncStage}] to Forge`, { description: message })
       setSyncSummary('')
+      setSyncTestResults('')
     } else {
-      toast.error('Sync failed — check Bridge Setup token & connection.')
+      toast.error(
+        useJiraBridgeStore.getState().connectionMessage || 'Sync failed. Reload sessions.'
+      )
     }
   }
 
@@ -467,18 +471,29 @@ export function JiraBridgeModal(): React.JSX.Element {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
               <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 md:col-span-7">
                 <h3 className="text-sm font-semibold text-foreground">
-                  Report Verified Agent Progress to Jira
+                  Report worker progress to Jira
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="flex flex-col gap-1 text-xs">
-                    <span className="text-muted-foreground">Jira Issue Key</span>
-                    <input
-                      type="text"
-                      value={syncIssueKey}
-                      onChange={(e) => setSyncIssueKey(e.target.value)}
-                      placeholder="KAN-1"
-                      className="rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground"
-                    />
+                    <span className="text-muted-foreground">Local worker</span>
+                    <select
+                      value={workerKey}
+                      disabled={syncingProgress || loadingIssues}
+                      onChange={(e) => selectWorker(e.target.value)}
+                      className="min-w-0 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+                    >
+                      <option value="">
+                        {workers.length ? 'Select a worker' : 'No registered workers here'}
+                      </option>
+                      {workers.map((row) => (
+                        <option
+                          key={`${row.issueKey}:${row.sessionId}`}
+                          value={`${row.issueKey}:${row.sessionId}`}
+                        >
+                          {row.issueKey} / {row.branchName} / {row.sessionId}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   <label className="flex flex-col gap-1 text-xs">
                     <span className="text-muted-foreground">Stage</span>
@@ -496,6 +511,12 @@ export function JiraBridgeModal(): React.JSX.Element {
                   </label>
                 </div>
 
+                {worker ? (
+                  <p className="break-all font-mono text-xs text-muted-foreground">
+                    {worker.issueKey} / {worker.branchName} / r{worker.revision} /{' '}
+                    {worker.headCommit?.slice(0, 12) || 'HEAD unknown'}
+                  </p>
+                ) : null}
                 <label className="flex flex-col gap-1 text-xs">
                   <span className="text-muted-foreground">Progress Summary</span>
                   <textarea
@@ -508,7 +529,9 @@ export function JiraBridgeModal(): React.JSX.Element {
                 </label>
 
                 <label className="flex flex-col gap-1 text-xs">
-                  <span className="text-muted-foreground">Test / Verification Output</span>
+                  <span className="text-muted-foreground">
+                    Test output or signed CI JSON (optional)
+                  </span>
                   <input
                     type="text"
                     value={syncTestResults}
@@ -542,7 +565,7 @@ export function JiraBridgeModal(): React.JSX.Element {
 
                 <Button
                   size="sm"
-                  disabled={syncingProgress}
+                  disabled={syncingProgress || loadingIssues || !worker}
                   onClick={() => void handleSyncSubmit()}
                 >
                   {syncingProgress ? <Spinner size={14} decorative /> : <Upload size={14} />}
@@ -561,13 +584,15 @@ export function JiraBridgeModal(): React.JSX.Element {
                 ) : (
                   teamSessions.map((s) => (
                     <div
-                      key={s.issueKey}
+                      key={`${s.issueKey}:${s.sessionId}`}
                       className="flex flex-col gap-1 rounded-lg border border-border bg-card p-3 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono font-semibold text-primary">{s.issueKey}</span>
                         <div className="flex items-center gap-1">
-                          {s.confidence?.status === 'verified' ? (
+                          {s.confidence?.status === 'policy-bypass' ? (
+                            <span>POLICY BYPASS</span>
+                          ) : s.confidence?.status === 'verified' ? (
                             <span className="rounded border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
                               VERIFIED
                             </span>
@@ -582,7 +607,9 @@ export function JiraBridgeModal(): React.JSX.Element {
                         </div>
                       </div>
                       <span className="font-medium text-foreground">{s.agentName}</span>
-                      <code className="text-[11px] text-muted-foreground">{s.branchName}</code>
+                      <code className="text-[11px] text-muted-foreground">
+                        {s.branchName} / {s.sessionId ?? 'legacy'}
+                      </code>
                       {s.summary ? <p className="text-muted-foreground">{s.summary}</p> : null}
                     </div>
                   ))

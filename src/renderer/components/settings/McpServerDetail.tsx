@@ -179,8 +179,8 @@ export function McpServerDetail({
               </Button>
             }
           >
-            Velageist could not reach this server. Check the command, URL and environment values, then
-            try again.
+            Velageist could not reach this server. Check the command, URL and environment values,
+            then try again.
             {probeError ? (
               <span className="mt-1 block break-words font-mono text-muted-foreground">
                 {probeError}

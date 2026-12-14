@@ -31,6 +31,9 @@ export interface VelageistSessionHistoryEntry {
   stage: VelageistStage
   summary: string
   at: string
+  eventId?: string
+  revision?: number
+  confidence?: ShipConfidence
 }
 
 export interface JiraConfluenceDoc {
@@ -48,12 +51,20 @@ export interface JiraRemoteLink {
 }
 
 export interface ShipConfidence {
-  status: 'verified' | 'unverified' | 'blocked' | 'in-progress'
+  status: 'verified' | 'unverified' | 'blocked' | 'in-progress' | 'policy-bypass'
+  source?: string
+  commit?: string
+  runId?: string
+  completedAt?: string
+  total?: number
   verified: boolean
   reason: string
 }
 
 export interface VelageistAgentSession {
+  sessionId?: string
+  revision?: number
+  headCommit?: string
   issueKey: string
   projectKey: string
   agentName: string
@@ -98,11 +109,13 @@ export interface JiraIssueSummary {
   suggestedBranchName: string
   readiness: JiraReadiness
   risk?: IssueRiskAnalysis
+  sessions?: VelageistAgentSession[]
   activeSession?: VelageistAgentSession | null
 }
 
 export interface JiraContextBundle {
   issue: JiraIssueSummary
+  sessions?: VelageistAgentSession[]
   activeSession: VelageistAgentSession | null
   velageistDispatchPrompt: string
 }
@@ -120,4 +133,30 @@ export interface JiraDispatchPayload {
   branchName?: string
   readinessScore?: number
   description?: string
+}
+
+export interface JiraWorker {
+  issueKey: string
+  sessionId: string
+  branchName: string
+  headCommit: string
+  eventId: string
+}
+
+export interface JiraRegistration extends JiraWorker {
+  agentName: string
+  planSummary?: string
+}
+
+export interface JiraProgressDraft {
+  stage: VelageistStage
+  summary: string
+  testResults?: string
+  prUrl?: string
+  addComment?: boolean
+}
+
+export interface JiraProgress extends JiraWorker, JiraProgressDraft {
+  expectedRevision: number
+  evidence: Record<string, unknown> | null
 }

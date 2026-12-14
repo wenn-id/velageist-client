@@ -36,6 +36,15 @@ Built for **Codegeist 2026** (*"Build with context. Ship with confidence."*). Ve
 - `src/renderer/stores/jira-bridge-store.ts` — Persisted Zustand store for Forge bridge config, issues, and active team sessions
 - `src/renderer/components/jira/JiraBridgeModal.tsx` — 3-tab Jira Bridge UI (Issues & Worktree Launch, Sync Progress to Jira, Bridge Setup & Quick Paste)
 
+## Jira worker sync
+
+Requires the Forge bridge capability `parallel-sessions-v1` from [Forge #17](https://github.com/wenn-id/velageist-forge/pull/17), built on [Ship Confidence #16](https://github.com/wenn-id/velageist-forge/pull/16). A legacy bridge can still serve reads. Session registration and progress stop before writing if the capability is missing.
+
+1. Launch a Jira worker. Registration uses the adopted ACP session ID, actual branch and full Git HEAD from the launch directory. A missing SHA is sent as an empty string.
+2. In Sync Progress select the local worker by issue, branch and session ID. The list matches recent Forge sessions to open ACP sessions in the active project. Closed workers, missing checkouts and branch mismatches cannot submit progress.
+3. After committing changes, sync Coding or Testing to establish the new HEAD before reporting PR Ready. If HEAD differs or is unknown the client omits previous results and sends `evidence: null`. A plain text report remains self-reported. To submit CI results paste only the signed v1 evidence JSON object for the current commit. Forge makes the verification decision.
+4. Each registration uses event ID `register` scoped to the issue and session. Progress carries a fresh event ID and the displayed revision. A transport failure retries the identical request once. For STALE reload the worker list. For UNCERTAIN inspect Jira and the session before making any further update. The client never retries as an issue-only write.
+
 ## Development
 
 ```bash

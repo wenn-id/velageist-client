@@ -3,14 +3,16 @@ import type {
   JiraContextBundle,
   JiraDispatchPayload,
   JiraIssueSummary,
-  VelageistAgentSession,
-  VelageistStage
+  JiraProgress,
+  JiraRegistration,
+  VelageistAgentSession
 } from './types'
 
 export class JiraBridgeError extends Error {
   constructor(
     message: string,
-    readonly status?: number
+    readonly status?: number,
+    readonly code?: string
   ) {
     super(message)
     this.name = 'JiraBridgeError'
@@ -34,6 +36,7 @@ async function callBridge<T>(
   }
 
   let response: Response
+  let text: string
   try {
     response = await fetchImpl(url, {
       method: 'POST',
@@ -41,15 +44,18 @@ async function callBridge<T>(
         'Content-Type': 'application/json',
         'X-Velageist-Token': token
       },
+      signal: AbortSignal.timeout(15000),
       body: JSON.stringify(payload)
     })
-  } catch (err) {
+    text = await response.text()
+  } catch {
     throw new JiraBridgeError(
-      err instanceof Error ? `Network error: ${err.message}` : 'Could not reach Forge Bridge URL.'
+      'Forge did not confirm the request. Check your connection.',
+      undefined,
+      'NETWORK'
     )
   }
 
-  const text = await response.text()
   let parsed: unknown = null
   if (text) {
     try {
@@ -64,7 +70,11 @@ async function callBridge<T>(
       typeof parsed === 'object' && parsed !== null && 'error' in parsed
         ? String((parsed as { error?: unknown }).error)
         : `Forge Bridge returned HTTP ${response.status}`
-    throw new JiraBridgeError(errMsg, response.status)
+    const code =
+      typeof parsed === 'object' && parsed !== null && 'code' in parsed
+        ? String(parsed.code)
+        : undefined
+    throw new JiraBridgeError(errMsg, response.status, code)
   }
 
   return parsed as T
@@ -73,7 +83,13 @@ async function callBridge<T>(
 export async function pingJiraBridge(
   config: JiraBridgeConfig,
   fetchImpl?: typeof fetch
-): Promise<{ ok: boolean; service: string; version: string; timestamp: string }> {
+): Promise<{
+  ok: boolean
+  service: string
+  version: string
+  timestamp: string
+  capabilities?: string[]
+}> {
   return callBridge(config, { action: 'ping' }, fetchImpl)
 }
 
@@ -110,34 +126,64 @@ export async function enrichJiraIssueSpec(
   return callBridge(config, { action: 'enrichSpec', issueKey }, fetchImpl)
 }
 
-export async function registerJiraAgentSession(
-  config: JiraBridgeConfig,
-  input: {
-    issueKey: string
-    agentName: string
-    branchName: string
-    planSummary?: string
-  },
-  fetchImpl?: typeof fetch
-): Promise<{ ok: boolean; session: VelageistAgentSession }> {
-  return callBridge(config, { action: 'registerSession', ...input }, fetchImpl)
+interface WriteResult {
+  ok: boolean
+  session: VelageistAgentSession
+  replayed?: boolean
+  commentPosted?: boolean
 }
 
-export async function postJiraAgentProgress(
+async function writeWorker(
   config: JiraBridgeConfig,
-  input: {
-    issueKey: string
-    stage: VelageistStage
-    summary: string
-    prUrl?: string
-    testResults?: string
-    addComment?: boolean
-    agentName?: string
-    branchName?: string
-  },
+  action: 'registerSession' | 'postProgress',
+  input: JiraRegistration | JiraProgress,
   fetchImpl?: typeof fetch
-): Promise<{ ok: boolean; session: VelageistAgentSession; commentPosted: boolean }> {
-  return callBridge(config, { action: 'postProgress', ...input }, fetchImpl)
+): Promise<WriteResult> {
+  const ping = await pingJiraBridge(config, fetchImpl)
+  if (!ping?.ok || !ping.capabilities?.includes('parallel-sessions-v1')) {
+    throw new JiraBridgeError('This Forge bridge is read-only until it supports parallel sessions.')
+  }
+  const payload = { action, ...input }
+  // Forge reserves an event before Jira effects. Only retry transport failures,
+  // never an explicit conflict or an uncertain result from the server.
+  const send = () => callBridge<WriteResult>(config, payload, fetchImpl)
+  const result = await send().catch((err: unknown) => {
+    if (err instanceof JiraBridgeError && err.code === 'NETWORK' && err.status === undefined)
+      return send()
+    throw err
+  })
+  const row = result?.session
+  if (
+    !result?.ok ||
+    !row ||
+    row.issueKey !== input.issueKey ||
+    row.sessionId !== input.sessionId ||
+    row.branchName !== input.branchName ||
+    !Number.isSafeInteger(row.revision) ||
+    (row.revision ?? 0) < 1 ||
+    ('expectedRevision' in input && (row.revision ?? 0) <= input.expectedRevision)
+  ) {
+    throw new JiraBridgeError(
+      'Forge did not confirm the selected worker. Reload sessions before retrying.'
+    )
+  }
+  return result
+}
+
+export function registerJiraAgentSession(
+  config: JiraBridgeConfig,
+  input: JiraRegistration,
+  fetchImpl?: typeof fetch
+): Promise<WriteResult> {
+  return writeWorker(config, 'registerSession', input, fetchImpl)
+}
+
+export function postJiraAgentProgress(
+  config: JiraBridgeConfig,
+  input: JiraProgress,
+  fetchImpl?: typeof fetch
+): Promise<WriteResult> {
+  return writeWorker(config, 'postProgress', input, fetchImpl)
 }
 
 export async function listTeamAgentActivity(
