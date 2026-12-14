@@ -1,6 +1,5 @@
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import react from '@vitejs/plugin-react-swc'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
 import pkg from './package.json' with { type: 'json' }
@@ -68,11 +67,15 @@ function tauriStubFallback(): Plugin {
  * to thin browser stubs so Rollup never embeds real Tauri package code.
  * Desktop builds (`vite.config.tauri.ts`) are NOT aliased.
  */
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root: './',
   base: '/',
 
-  plugins: [react(), tauriStubFallback()],
+  oxc: { jsx: { runtime: 'automatic' } },
+  plugins: [
+    command === 'serve' && import('@vitejs/plugin-react-swc').then(({ default: react }) => react()),
+    tauriStubFallback()
+  ],
 
   resolve: {
     alias: {
@@ -161,4 +164,4 @@ export default defineConfig({
     },
     target: 'esnext'
   }
-})
+}))
