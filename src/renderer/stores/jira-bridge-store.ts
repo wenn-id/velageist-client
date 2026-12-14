@@ -4,16 +4,19 @@ import { randomUUID } from '@/lib/uuid'
 import {
   enrichJiraIssueSpec,
   fetchJiraContextBundle,
+  JiraBridgeError,
   listJiraIssues,
   listTeamAgentActivity,
   pingJiraBridge,
-  postJiraAgentProgress
+  postJiraAgentProgress,
+  registerJiraAgentSession
 } from '@/lib/velageist-jira/client'
 import type {
   JiraBridgeConfig,
   JiraContextBundle,
   JiraIssueSummary,
   JiraProgressDraft,
+  JiraRegistration,
   VelageistAgentSession
 } from '@/lib/velageist-jira/types'
 import { checkoutFor, progressFor } from '@/lib/velageist-jira/worker'
@@ -58,7 +61,35 @@ function savePersistedConfig(config: JiraBridgeConfig): void {
 
 export type BridgeConnectionStatus = 'idle' | 'checking' | 'connected' | 'error'
 
+export interface WorkerRegistration {
+  payload: JiraRegistration
+  status: 'pending' | 'synced' | 'failed' | 'unconfigured'
+  checkBranch?: boolean
+  message?: string
+}
+
+function configured(config: JiraBridgeConfig): boolean {
+  return Boolean(config.bridgeUrl.trim() && config.bridgeToken.trim())
+}
+
+function registrationError(err: unknown): string {
+  if (err instanceof JiraBridgeError) {
+    if (err.status === 401 || err.status === 403)
+      return 'Check your token in Bridge Setup, then retry.'
+    if (err.code === 'UNCERTAIN') return 'Check Jira for this worker before retrying.'
+    if (err.status === 409) return 'Check the session in Mission Control before retrying.'
+    if (err.code === 'NETWORK') return 'Check your connection and retry.'
+  }
+  return 'Check the bridge URL and parallel session support, then retry.'
+}
+
 interface JiraBridgeState {
+  registrations: Record<string, WorkerRegistration>
+  markBranchMismatch: (payload: JiraRegistration) => void
+  registerWorker: (payload: JiraRegistration) => Promise<void>
+  retryRegistration: (sessionId: string) => Promise<void>
+  setupRequested: boolean
+  openSetup: () => void
   isOpen: boolean
   config: JiraBridgeConfig
   connectionStatus: BridgeConnectionStatus
@@ -99,15 +130,98 @@ export const useJiraBridgeStore = create<JiraBridgeState>((set, get) => ({
   teamSessions: [],
   syncingProgress: false,
 
-  open: () => set({ isOpen: true }),
-  close: () => set({ isOpen: false }),
+  registrations: {},
+  setupRequested: false,
+  openSetup: () => set({ isOpen: true, setupRequested: true }),
+  markBranchMismatch: (payload) =>
+    set((state) => ({
+      registrations: {
+        ...state.registrations,
+        [payload.sessionId]: {
+          payload,
+          checkBranch: true,
+          status: 'failed',
+          message: 'Switch back to the original branch before retrying.'
+        }
+      }
+    })),
+  registerWorker: async (payload) => {
+    const id = payload.sessionId
+    const existing = get().registrations[id]
+    if (existing?.status === 'pending' || existing?.status === 'synced') return
+    const config = get().config
+    const write = (entry: WorkerRegistration) =>
+      set((state) => ({
+        registrations: { ...state.registrations, [id]: entry }
+      }))
+    if (!configured(config)) {
+      write({ payload, status: 'unconfigured', checkBranch: existing?.checkBranch })
+      return
+    }
+    // The pending state is installed synchronously, before the first await.
+    const pending: WorkerRegistration = { payload, status: 'pending' }
+    write(pending)
+    let outcome: WorkerRegistration
+    try {
+      if (existing?.checkBranch) {
+        const session = useAcpStore.getState().sessions[id]
+        const listing = await worktreeApi.list(session.cwd).catch(() => null)
+        const checkout = listing?.success ? checkoutFor(session.cwd, listing.data ?? []) : undefined
+        if (checkout?.branchName !== payload.branchName) {
+          get().markBranchMismatch(payload)
+          return
+        }
+      }
+      await registerJiraAgentSession(config, payload)
+      outcome = { payload, status: 'synced' }
+    } catch (err) {
+      outcome = { payload, status: 'failed', message: registrationError(err) }
+      void logFrontendError({
+        level: 'warn',
+        source: 'velageist.jira.register',
+        message: 'Jira registration not confirmed.'
+      })
+    }
+    if (get().registrations[id] !== pending) return
+    const latest = get().config
+    if (!configured(latest)) write({ payload, status: 'unconfigured' })
+    else if (latest.bridgeUrl !== config.bridgeUrl || latest.bridgeToken !== config.bridgeToken) {
+      write({
+        payload,
+        status: 'failed',
+        message: 'Bridge settings changed. Retry with the current settings.'
+      })
+    } else write(outcome)
+  },
+  retryRegistration: async (sessionId) => {
+    const entry = get().registrations[sessionId]
+    const local = useAcpStore.getState().sessions[sessionId]
+    if (!entry || !local || local.status === 'closed') return
+    await get().registerWorker(entry.payload)
+  },
+
+  open: () => set({ isOpen: true, setupRequested: false }),
+  close: () => set({ isOpen: false, setupRequested: false }),
   toggle: () => set((s) => ({ isOpen: !s.isOpen })),
 
   updateConfig: (patch) => {
     const next = { ...get().config, ...patch }
+    const previous = get().config
+    const registrations = { ...get().registrations }
+    if (next.bridgeUrl !== previous.bridgeUrl || next.bridgeToken !== previous.bridgeToken) {
+      for (const [id, entry] of Object.entries(registrations)) {
+        if (entry.status === 'pending') continue
+        registrations[id] = {
+          payload: entry.payload,
+          status: 'unconfigured',
+          checkBranch: entry.checkBranch
+        }
+      }
+    }
     savePersistedConfig(next)
     set({
       config: next,
+      registrations,
       teamSessions: [],
       selectedBundle: null,
       issues: [],
